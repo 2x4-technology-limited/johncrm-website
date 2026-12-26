@@ -3,6 +3,7 @@ import type { LanguageCode } from '../translations/language';
 
 export function blockText(block: DocBlock, language: LanguageCode): string {
   switch (block.type) {
+    case 'link':
     case 'paragraph': return localize(block.text, language);
     case 'steps':
     case 'list': return block.items.map(item => localize(item, language)).join(' ');

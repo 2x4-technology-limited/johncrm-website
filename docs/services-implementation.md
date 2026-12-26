@@ -18,8 +18,9 @@ For email problems, open the order history in Global Admin. Retry only a confirm
 
 ## Other services
 
-* **John CRM** presents the knowledge base, scheduled WhatsApp messages, channels, custom API connections to existing databases and Enterprise modules.
-* **Airbnb** selects the hospitality workspace. Calendar availability, private guest guides and guest requests are shown separately from reservation messaging, which needs an approved Hospitable connection. The selected plan and billing interval continue through onboarding to the existing Stripe subscription checkout.
+* **John CRM** links Starter, Plus and Pro to `/g/login?register=true&plan=<plan>&interval=<month|year>` on the configured CRM origin. A selection is a preference. After registration or sign-in, the buyer creates or selects a workspace, reviews its name, plan, interval and USD total, then pays via Stripe or finishes setup for free. One subscription covers one workspace. Live tools require activation. After verified payment the owner can continue guided setup. New workspaces use manual replies until AI is enabled. Enterprise goes to Sales.
+* **Workspace billing** at `/g/billing` lets owners and invited billing managers select a workspace, manage payments and view receipts and invoices. A billing invitation grants no CRM access and uses no seat. Owners choose **Open workspace billing** to change plans, cancel or resume renewal in **Workspace → Workspace Billing**. Stripe provides subscription invoices. **Create invoice** applies to eligible AI credit purchases only.
+* **Airbnb** links from the guide to `/services/airbnb/#plans`. The Plus and Pro buttons add `profile=hospitality` to the signup flow. Calendar availability, private guest guides and guest requests are shown separately from reservation messaging, which needs an approved Hospitable connection.
 * **Kitchens** sends new enquiries to Sales with either Australia or Hong Kong selected. Confirm the actual venue with the buyer. Global Admin must record that market on an Enterprise workspace to activate the module. Existing eligible customers retain their access. Unpaid setup drafts can continue as Standard and are distinct from active kitchens.
 
 ## Release checks
@@ -28,11 +29,12 @@ For email problems, open the order history in Global Admin. Retry only a confirm
 * Check `APP_URL`, `ADMIN_ORIGIN` and the self signup switch in Global Admin launch controls. Verify `RESEND_API_KEY` and the sender configured by `EMAIL_FROM`. Keep credentials on the server. Confirm that staff can open the links from the correct admin origin.
 * The public build defaults to `https://app.johncrm.com`. Use `VITE_CRM_ORIGIN` only when targeting a different CRM build. The production draft endpoint accepts the HTTPS origins for `johncrm.com` and `www.johncrm.com`. Allow multipart requests up to 21 MB through the proxy to cover the form and its attachments.
 * Check `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` and the signed endpoint `POST /api/billing/webhook`. Keep the existing billing subscriptions and events. Include completed and expired Checkout sessions, delayed success and failure, refunds and disputes as enumerated in `server/routes/billing.ts`. Website Checkout uses a fixed inline price of 79,900 USD cents in payment mode. It requires no new recurring price.
-* Confirm the four active USD subscription prices below in the target Stripe account. The local browser test exercises the same lookup path with a simulated provider. It cannot verify the connected account or provider delivery.
+* Confirm the six active USD subscription prices below in the target Stripe account. Monthly AI credit allowances are 2,500 for Starter, 10,000 for Plus and 50,000 for Pro, including on annual subscriptions. Local tests use a simulated provider and cannot verify the connected account or provider delivery.
 * Verify the CRM and admin builds together in the normal Dev approval flow before publishing the public pages. The production environment has not been modified.
 
 | Plan | Monthly | Yearly | Stripe lookup keys |
 | :--- | ---: | ---: | :--- |
+| Starter | USD 59 | USD 590 | `johncrm_starter_usd_month_2026`, `johncrm_starter_usd_year_2026` |
 | Plus | USD 79 | USD 790 | `johncrm_plus_usd_month_2026_v3`, `johncrm_plus_usd_year_2026_v3` |
 | Pro | USD 479 | USD 4,788 | `johncrm_pro_usd_month_2026`, `johncrm_pro_usd_year_2026` |
 

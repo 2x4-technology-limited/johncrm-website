@@ -100,13 +100,11 @@ test('no page offers or discloses the retired channels, in any language', async 
   }
 });
 
-test('self-serve registration leads to free setup with paid activation in each locale', () => {
-  assert.match(appSource, /https:\/\/app\.johncrm\.com\/g\/login\?register=true/);
+test('self-serve registration keeps AI replies optional after paid activation in each locale', () => {
   assert.equal(appSource.match(/ctaHref: APP_SIGNUP_URL/g)?.length, 9);
-  assert.ok(appSource.includes("isCustom ? p.ctaHref : p.ctaHref + '&plan=' + p.priceKey + '&interval=' + interval"));
-  assert.match(appSource, /Subscribe to activate AI/);
-  assert.match(appSource, /订阅后即可启用 AI/);
-  assert.match(appSource, /訂閱後即可啟用 AI/);
+  assert.match(appSource, /Live messaging and tools require a subscription\. AI replies are optional/);
+  assert.match(appSource, /订阅后即可收发客户消息.*是否启用 AI 回复/);
+  assert.match(appSource, /訂閱後即可收發客戶訊息.*是否啟用 AI 回覆/);
   assert.doesNotMatch(appSource, /free trial|免费试用|免費試用/i);
   assert.equal(appSource.match(/inverted: true/g)?.length, 3);
   assert.equal(appSource.match(/priceKey: 'plus',(?:(?!priceKey:)[\s\S])*inverted: true/g)?.length, 3);

@@ -2,6 +2,9 @@ import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowDownRight, ArrowUpRight, Check, ChevronRight, Minus, Plus } from 'lucide-react';
 import { LANGUAGE_TAGS, LanguageContext } from '../translations/language';
 import BillingToggle, { type BillingInterval } from '../components/BillingToggle';
+import SubscriptionHelp from '../components/SubscriptionHelp';
+import { PlanComparison } from '../components/PlanComparison';
+import { RollingPrice } from '../components/rolling-price';
 import { SERVICES, languages, serviceTitle, type ServiceSlug } from './catalog';
 import outlines from './service-outlines.json';
 import { Action, Photo, crmOrigin, useScenes, useWords, useGallerySwipe } from './presentation';
@@ -173,9 +176,9 @@ function CRM() {
   );
 }
 
-function Stays() {
+export function Stays({ initialInterval = 'month' }: { initialInterval?: BillingInterval }) {
   const t = useWords();
-  const [interval, setInterval] = useState<BillingInterval>('month');
+  const [interval, setInterval] = useState<BillingInterval>(initialInterval);
   const annual = interval === 'year';
   return (
     <>
@@ -258,25 +261,22 @@ function Stays() {
           <h2>{t('Hosting plans', '房东方案', '房東方案')}</h2>
           <BillingToggle interval={interval} onChange={setInterval} />
         </div>
-        {(['Plus', 'Pro'] as const).map((plan, i) => (
-          <article key={plan}>
+        {([['Plus', 79, 790], ['Pro', 479, 4788]] as const).map(([plan, monthly, yearly], i) => {
+          const rate = annual ? yearly / 12 : monthly;
+          const total = 'USD ' + yearly.toLocaleString('en-US');
+          return <article key={plan}>
             <h3>{plan}</h3>
             <p>
               {i
-                ? t(
-                    '25 seats · 50,000 monthly AI credits · 4 GB',
-                    '25 个席位 · 每月 50,000 AI 点数 · 4 GB',
-                    '25 個席位 · 每月 50,000 AI 點數 · 4 GB',
-                  )
-                : t(
-                    '5 seats · 10,000 monthly AI credits · 2 GB',
-                    '5 个席位 · 每月 10,000 AI 点数 · 2 GB',
-                    '5 個席位 · 每月 10,000 AI 點數 · 2 GB',
-                  )}
+                ? t('25 seats · 50,000 credits/mo', '25 个席位 · 每月 50,000 点额度', '25 個席位 · 每月 50,000 點額度')
+                : t('5 seats · 10,000 credits/mo', '5 个席位 · 每月 10,000 点额度', '5 個席位 · 每月 10,000 點額度')}
             </p>
-            <strong aria-live="polite">
-              USD {(annual ? ['790', '4,788'] : ['79', '479'])[i]}{' '}
-              <small>/ {annual ? t('year', '年', '年') : t('month', '月', '月')}</small>
+            <strong aria-live="polite" aria-atomic="true">
+              <RollingPrice value={'USD ' + rate.toLocaleString('en-US', { maximumFractionDigits: 2 })} amount={rate} />
+              <small> / {t('month', '月', '月')}</small>
+              <small className="block">{annual
+                ? t(total + ' billed annually', '每年收取 ' + total, '每年收取 ' + total)
+                : t('Billed monthly', '按月计费', '按月計費')}</small>
             </strong>
             <Action
               href={
@@ -289,14 +289,17 @@ function Stays() {
             >
               {t('Choose', '选择', '選擇')} {plan}
             </Action>
-          </article>
-        ))}
+          </article>;
+        })}
+        <PlanComparison>
+          <dl>
+            <div><dt>Plus</dt><dd>{t('2 GB storage · WhatsApp Business and WebChat', '2 GB 存储空间 · WhatsApp Business 和 WebChat', '2 GB 儲存空間 · WhatsApp Business 及 WebChat')}</dd></div>
+            <div><dt>Pro</dt><dd>{t('4 GB storage · Plus features, Instagram, Messenger and automations', '4 GB 存储空间 · Plus 功能、Instagram、Messenger 和自动化', '4 GB 儲存空間 · Plus 功能、Instagram、Messenger 及自動化')}</dd></div>
+          </dl>
+        </PlanComparison>
         <small>
-          {t(
-            'Hospitality is included in both JOHN CRM plans. Complete setup, then pay securely with Stripe.',
-            '两种 JOHN CRM 方案均包含民宿管理。完成设置后，通过 Stripe 安全付款。',
-            '兩種 JOHN CRM 方案均包含民宿管理。完成設定後，透過 Stripe 安全付款。',
-          )}
+          {t('Both plans include hospitality management.', '两款套餐均含民宿管理。', '兩個計劃均包括民宿管理。')}{' '}
+          <SubscriptionHelp />
         </small>
       </section>
     </>

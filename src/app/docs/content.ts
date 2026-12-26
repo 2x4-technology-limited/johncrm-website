@@ -7,6 +7,7 @@ export function localize(value: LocalizedText, language: 'EN' | 'CN' | 'HK'): st
 export type DocFigure = 'workspace' | 'support' | 'conversations' | 'knowledge' | 'automation' | 'users';
 export type DocBlock =
   | { type: 'paragraph'; text: LocalizedText }
+  | { type: 'link'; href: `/${string}`; crm?: boolean; text: LocalizedText }
   | { type: 'steps' | 'list'; items: readonly LocalizedText[] }
   | { type: 'note'; title: LocalizedText; text: LocalizedText }
   | { type: 'code'; label: string; code: string }
@@ -40,10 +41,44 @@ export const DOC_ARTICLES: readonly DocArticle[] = [
       { id: 'your-workspace', title: ['Create or join a workspace', '创建或加入工作区', '建立或加入工作區'], blocks: [
         { type: 'paragraph', text: ['Your workspace brings together your team’s customers, conversations, knowledge and settings. Check its name before making changes.', '工作区集中管理团队的客户、对话、知识和配置。进行更改前，请确认当前工作区名称。', '工作區集中管理團隊的客戶、對話、知識和配置。進行變更前，請確認目前工作區名稱。'] },
         { type: 'steps', items: [
-          ['On the welcome screen, choose Add Workspace. Create My Own starts a workspace for your team; follow the name, connection and invitation steps shown.', '在欢迎页面选择添加工作区。选择创建我自己的工作区，然后按照页面提示填写名称、连接渠道并邀请成员。', '在歡迎頁面選擇新增工作區。選擇建立我自己的工作區，然後按照頁面提示填寫名稱、連接渠道並邀請成員。'],
+          ['To start a workspace for your team, choose Add Workspace, then Create My Own. Enter a name you can recognise when you review the subscription.', '如需为团队创建工作区，请选择添加工作区，再选择创建我自己的工作区。输入一个方便您在确认订阅时辨认的名称。', '如需為團隊建立工作區，請選擇新增工作區，再選擇建立我自己的工作區。輸入一個方便您在確認訂閱時辨認的名稱。'],
           ['To join an existing team, choose Join a Workspace and paste the invitation link or token. You can also accept a pending invitation from the invitations inbox.', '要加入现有团队，请选择加入工作区并粘贴邀请链接或令牌。您也可以在邀请收件箱接受待处理的邀请。', '要加入現有團隊，請選擇加入工作區並貼上邀請連結或權杖。您亦可在邀請收件箱接受待處理的邀請。'],
-          ['Complete any plan setup shown before using the CRM. An invitation alone does not add you to a workspace: accept it to join.', '使用 CRM 前，请完成页面要求的套餐设置。收到邀请并不代表已经加入工作区，您需要接受邀请。', '使用 CRM 前，請完成頁面要求的方案設定。收到邀請並不代表已加入工作區，您需要接受邀請。'],
+          ['Accept the invitation to join. If the workspace already has a subscription, you do not need to buy another one.', '接受邀请后即可加入。若该工作区已订阅，您无需另行购买。', '接受邀請後即可加入。若該工作區已訂閱，您毋須另行購買。'],
         ] },
+      ] },
+      { id: 'subscribe', title: ['Subscribe to a workspace', '订阅工作区套餐', '訂閱工作區計劃'], blocks: [
+        { type: 'paragraph', text: ['Each subscription covers one workspace. The owner or an invited billing manager can make the first payment. If you received a billing invitation, accept it and pay through Workspace billing.', '每份订阅适用于一个工作区。工作区所有者或受邀的账单管理员可以首次付款。如果您收到付款邀请，请接受邀请并前往“工作空间账单”付款。', '每份訂閱適用於一個工作區。工作區擁有者或受邀的帳單管理員可以首次付款。如您收到付款邀請，請接受邀請並前往「工作空間帳單」付款。'] },
+        { type: 'steps', items: [
+          ['Select Monthly or Annual and choose Starter, Plus or Pro. For an Airbnb workspace, start on the Airbnb page and choose Plus or Pro. AI credits refill monthly even if you pay annually.', '选择按月付或按年付，再选择 Starter、Plus 或 Pro。如需创建民宿工作区，请在 Airbnb 页面选择 Plus 或 Pro。即使按年付款，AI 点数也会按月补充。', '選擇按月付或按年付，再選擇 Starter、Plus 或 Pro。如需建立民宿工作區，請在 Airbnb 頁面選擇 Plus 或 Pro。即使按年付款，AI 點數亦會按月補充。'],
+          ['Register or sign in. Create a workspace or select one you own. Check the workspace name, plan, billing period and total in USD.', '注册或登录。创建工作区，或选择您拥有的工作区。请核对工作区名称、套餐、计费周期和美元总额。', '註冊或登入。建立工作區，或選擇您擁有的工作區。請核對工作區名稱、計劃、計費週期及美元總額。'],
+          ['Pay now or choose “Finish setup first” to set up for free. Live messaging and business tools require an active subscription.', '您可以立即付款，也可以选择“先完成设置”，免费设置工作区。收发客户消息和使用业务工具需要有效订阅。', '您可立即付款，亦可選擇「先完成設定」，免費設定工作區。收發客戶訊息及使用業務工具需要有效訂閱。'],
+          ['Checkout defaults to individual payment. For a company purchase, select “Add business details” before continuing to Stripe, then enter the company details at checkout.', '默认以个人身份付款。如为企业购买，请先勾选“添加公司信息”，再前往 Stripe 结账并填写企业资料。', '預設以個人身份付款。如為公司購買，請先勾選「加入公司資料」，再前往 Stripe 結帳並填寫公司資料。'],
+          ['Once JOHN CRM confirms payment, the owner can use guided setup to review the knowledge base and connect channels. New workspaces use manual replies until you turn on AI replies. Payment leaves existing reply settings unchanged.', 'JOHN CRM 确认收款后，所有者可通过设置向导检查知识库并连接渠道。新工作区默认使用手动回复，您可自行开启 AI 回复。付款不会更改现有回复设置。', 'JOHN CRM 確認收款後，擁有者可透過設定精靈檢查知識庫並連接渠道。新工作區預設使用手動回覆，您可自行開啟 AI 回覆。付款不會更改現有回覆設定。'],
+        ] },
+        { type: 'paragraph', text: ['At checkout you pay for the first month or the full year. Your subscription renews on the same schedule until you cancel.', '结账时需支付首月或全年的费用。订阅将按相同的计费周期自动续订，直至您取消。', '結帳時須支付首月或全年的費用。訂閱將按相同的計費週期自動續訂，直至您取消。'] },
+        { type: 'note', title: ['Payment still processing?', '付款仍在处理中？', '付款仍在處理中？'], text: ['Refresh the payment status in JOHN CRM. While confirmation is pending, wait before starting another payment to avoid a duplicate charge.', '请在 JOHN CRM 中刷新付款状态。等待确认期间请勿再次付款，以免重复扣费。', '請在 JOHN CRM 重新整理付款狀態。等待確認期間請勿再次付款，以免重複扣費。'] },
+        { type: 'link', href: '/#pricing', text: ['Compare plans and prices', '比较套餐和价格', '比較計劃及價格'] },
+        { type: 'link', href: '/services/airbnb/#plans', text: ['Compare Airbnb hosting plans', '比较 Airbnb 民宿套餐', '比較 Airbnb 民宿計劃'] },
+      ] },
+      { id: 'workspace-billing', title: ['Manage workspace billing', '管理工作区账单', '管理工作區帳單'], blocks: [
+        { type: 'paragraph', text: ['Sign in to Workspace billing and select the workspace if asked. Only the owner can invite or remove a billing manager. A billing-only invitation for an accountant or colleague is free, uses no team seat and grants no CRM access.', '登录“工作空间账单”，如有提示请选择工作区。只有所有者可以邀请或移除账单管理员。邀请会计或同事管理账单无需付费。此邀请不占用团队席位，也不授予 CRM 访问权限。', '登入「工作空間帳單」，如有提示請選擇工作區。只有擁有者可以邀請或移除帳單管理員。邀請會計師或同事管理帳單費用全免。此邀請不佔用團隊席位，亦不會授予 CRM 存取權限。'] },
+        { type: 'link', href: '/g/billing', crm: true, text: ['Go to Workspace billing', '前往工作空间账单', '前往工作空間帳單'] },
+        { type: 'accordion', title: ['Invite someone to manage billing', '邀请他人管理账单', '邀請他人管理帳單'], body: [
+          ['To invite someone before the first payment, choose Billing and invitations on the plan selection screen.', '如需请他人支付首次订阅费用，请在选择套餐时点击“账单和付款邀请”。', '如需請他人支付首次訂閱費用，請在選擇計劃時按「帳單及付款邀請」。'],
+          ['In Billing managers, enter their email address and send an invitation. They must sign in with that address, verify it and accept the invitation. They can then manage payments in Workspace billing.', '在“账单管理员”中输入对方的邮箱并发送邀请。对方须使用该邮箱登录，验证邮箱并接受邀请，然后即可在“工作空间账单”中管理付款。', '在「帳單管理員」輸入對方的電郵地址並傳送邀請。對方須使用該地址登入，驗證電郵地址並接受邀請，然後即可在「工作空間帳單」管理付款。'],
+          ['To end billing access, return to Billing managers. Cancel a pending invitation or revoke access for an active manager. Their other workspace permissions stay the same.', '如需终止账单访问权限，请返回账单管理员，取消待处理的邀请或撤销现有管理员的账单权限。对方在工作区的其他权限保持不变。', '如需終止帳單存取權限，請返回帳單管理員，取消待處理的邀請或撤銷現有管理員的帳單權限。對方在工作區的其他權限維持不變。'],
+        ] },
+        { type: 'list', items: [
+          ['The owner and billing managers can replace the payment card and update billing details. If an invoice is overdue, choose Resolve payment when available and follow the instructions.', '所有者和账单管理员可更换付款卡并更新账单信息。如有逾期账单，请点击页面上显示的“处理未付款项”并按提示操作。', '擁有者及帳單管理員可更換付款卡並更新帳單資料。如有逾期帳單，請按頁面顯示的「處理未付款項」並按提示操作。'],
+          ['To receive receipts by email, save a billing email address, choose Verify email and enter the code sent to that address. Then turn on Email future receipts.', '如需通过邮件接收收据，请保存账单邮箱，点击“验证邮箱”并输入收到的验证码，再开启“自动发送今后的收据”。', '如需透過電郵接收收據，請儲存帳單電郵地址，按「驗證電郵」並輸入收到的驗證碼，再開啟「自動電郵日後的收據」。'],
+          ['In Recent payments, choose a completed payment to download its receipt. For a subscription payment, select View invoice if available. To update company details for future subscription invoices, choose Edit in Stripe.', '在“最近付款”中选择已完成的付款即可下载收据。如订阅付款旁显示“查看发票”，点击即可查看。如需更新后续订阅发票上的公司信息，请选择“在 Stripe 编辑”。', '在「最近付款」選擇已完成的付款即可下載收據。如訂閱付款旁顯示「查看發票」，按下即可查看。如需更新日後訂閱發票上的公司資料，請選擇「在 Stripe 編輯」。'],
+          ['For eligible AI credit purchases, choose Create invoice. Check the buyer details before issuing the paid invoice.', '对于符合条件的 AI 点数购买记录，可选择“创建发票”。开具已付款发票前请核对购买方信息。', '符合條件的 AI 點數購買記錄會顯示「建立發票」。開立已付款發票前請核對買方資料。'],
+        ] },
+        { type: 'note', title: ['Changes only the owner can make', '仅限所有者的操作', '只限擁有者的操作'], text: ['Select “Open workspace billing” or go to Workspace → Workspace Billing in the CRM. To change the plan or billing period, choose “Change plan” and review the amount due and effective date. Choose “Cancel plan” to stop renewal. Paid access continues until the end date shown. Choose “Resume plan” before that date to keep the subscription.', '选择“打开工作区账单”，或在 CRM 中前往工作区 → 工作区账务。如需更改套餐或计费周期，请选择“更改方案”并核对应付金额和生效日期。选择“取消订阅”可停止续订，已付费的服务可使用至页面显示的到期日。如需保留订阅，请在到期前选择“恢复订阅”。', '選擇「開啟工作區帳單」，或在 CRM 前往工作區 → 工作區帳務。如需更改計劃或計費週期，請選擇「更改方案」並核對應付金額及生效日期。選擇「取消訂閱」可停止續訂，已付款的服務可使用至頁面顯示的到期日。如需保留訂閱，請在到期前選擇「恢復訂閱」。'] },
+        { type: 'accordion', title: ['What happens to fees and refunds if I cancel?', '取消订阅后如何处理费用和退款？', '取消訂閱後如何處理費用及退款？'], body: [
+          ['Your agreement still governs any minimum term and outstanding fees. Refunds depend on your agreement and the Terms of Service. For example, if you decline a material change to the terms, section 14 allows you to end the service and receive a proportional refund of prepaid, unused fees for the remaining term.', '最低订阅期限和未付费用仍按协议处理。退款以您的协议和服务条款为准。例如，如您不接受条款的重大变更，可根据第 14 条终止服务，并按比例退回剩余期限内已预付但未使用的费用。', '最低訂閱期限及未付費用仍按協議處理。退款以您的協議及服務條款為準。例如，如您不接受條款的重大變更，可根據第 14 條終止服務，並按比例退回餘下期限內已預付但未使用的費用。'],
+        ] },
+        { type: 'link', href: '/terms-of-service#termination', text: ['Read the Terms of Service', '查看服务条款', '查看服務條款'] },
       ] },
       { id: 'switch-workspaces', title: ['Switch between workspaces', '切换工作区', '切換工作區'], blocks: [
         { type: 'paragraph', text: ['Open the workspace switcher at the bottom of the sidebar, or in Settings → Profile, and select a workspace you belong to. The app reloads with that workspace’s data and your permissions there. Finish any unsaved edits before switching.', '打开侧边栏底部或设置 → 个人资料中的工作区切换器，选择您已加入的工作区。应用会重新加载该工作区的数据及您的对应权限。切换前请完成尚未保存的编辑。', '開啟側邊欄底部或設定 → 個人資料中的工作區切換器，選擇您已加入的工作區。應用程式會重新載入該工作區的資料及您的對應權限。切換前請完成尚未儲存的編輯。'] },
@@ -68,7 +103,7 @@ export const DOC_ARTICLES: readonly DocArticle[] = [
         ] },
       ] },
     ],
-    sources: ['server/services/john/guide/sections/getting-started.ts', 'server/services/john/guide/sections/account.ts', 'src/app/components/workspace-switcher.tsx', 'src/app/components/create-organization-modal.tsx', 'src/locales/en/nav.json'],
+    sources: ['server/services/john/guide/sections/getting-started.ts', 'server/services/john/guide/sections/account.ts', 'src/app/components/workspace-switcher.tsx', 'src/app/components/create-organization-modal.tsx', 'src/locales/en/nav.json', 'src/lib/self-serve-prices.ts', 'src/app/pages/billing.tsx', 'src/app/components/billing-managers.tsx', 'src/app/components/billing-profile.tsx', 'src/app/components/recent-payments.tsx', 'src/app/components/admin/standard-billing-tab.tsx', 'server/services/billing-history/workspace-payments.ts'],
   },
   {
     path: '/docs/john-support',
@@ -276,6 +311,7 @@ export const DOC_ARTICLES: readonly DocArticle[] = [
           ['Ask them to open the invitation using that email and accept it. Use Workspace → Invites to check pending invitations, resend a link or revoke one.', '请对方使用该邮箱打开并接受邀请。通过工作区 → 邀请可检查待处理邀请、重新发送链接或撤销邀请。', '請對方使用該電郵開啟並接受邀請。透過工作區 → 邀請可檢查待處理邀請、重新傳送連結或撤銷邀請。'],
         ] },
         { type: 'paragraph', text: ['Standard workspace invitations expire after seven days. If the seat limit is reached, review unused invitations and available seats before inviting again.', '标准工作区邀请在七天后过期。如果已达到席位上限，请先检查未使用的邀请和可用席位，再重新邀请。', '標準工作區邀請在七天後到期。如果已達名額上限，請先檢查未使用的邀請和可用名額，再重新邀請。'] },
+        { type: 'link', href: '/docs#workspace-billing', text: ['Need help with payments only? Invite a billing manager for free.', '只需协助付款？可免费邀请账单管理员。', '只需協助付款？可免費邀請帳單管理員。'] },
       ] },
       { id: 'manage-permissions', title: ['Review roles and permissions', '检查角色与权限', '檢查角色與權限'], blocks: [
         { type: 'paragraph', text: ['A member’s base role and any custom roles determine their access. Workspace → Workspace Roles shows the available roles. Owners and administrators can manage roles within their own permission limits; some built-in roles are protected.', '成员的基础角色和自定义角色共同决定其权限。工作区 → 工作区角色显示可用角色。所有者和管理员可以在自身权限范围内管理角色；部分内置角色受到保护。', '成員的基本角色和自訂角色共同決定其權限。工作區 → 工作區角色顯示可用角色。擁有者和管理員可在自身權限範圍內管理角色；部分內置角色受到保護。'] },

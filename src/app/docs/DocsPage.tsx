@@ -1,6 +1,7 @@
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Copy, ExternalLink, Hash, Info, Search, X } from 'lucide-react';
 import { LanguageContext, LANGUAGE_TAGS, type LanguageCode } from '../translations/language';
+import { crmOrigin } from '../services/presentation';
 import { DOC_ARTICLES, localize, type DocBlock, type LocalizedText } from './content';
 import { DOCS_UI } from './ui';
 import { searchDocs } from './search';
@@ -35,6 +36,7 @@ function Block({ block, language }: { block: DocBlock; language: LanguageCode })
   const l = (text: LocalizedText) => localize(text, language);
   switch (block.type) {
     case 'paragraph': return <p>{l(block.text)}</p>;
+    case 'link': return <p><a className="underline underline-offset-4" href={block.crm ? crmOrigin + block.href : block.href}>{l(block.text)}</a></p>;
     case 'steps': return <ol className="docs-steps">{block.items.map((item, i) => <li key={i}><span className="docs-step-number" aria-hidden="true">{i + 1}</span><span>{l(item)}</span></li>)}</ol>;
     case 'list': return <ul className="docs-list">{block.items.map((item, i) => <li key={i}>{l(item)}</li>)}</ul>;
     case 'note': return <aside className="docs-note"><Info size={18} aria-hidden="true" /><div><strong>{l(block.title)}</strong><p>{l(block.text)}</p></div></aside>;

@@ -431,10 +431,14 @@
   padding-bottom: 4vw;
 }
 .sv-rates article {
-  border-top: 1px solid #b8c2c1;
-  padding: 3vw 0;
+  padding: clamp(18px, 2vw, 32px);
+  border-radius: 20px;
+  background: #fffefa;
+  margin-block: 12px;
 }
-.sv-rates h3 { width: 14vw; }
+.sv-rates h3 { width: 10vw; }
+.sv-rates .billing-toggle { border: none; box-shadow: none; }
+.sv-rates article .site-action { border: 0; border-radius: 10px; box-shadow: none; }
 .sv-rates article p {
   max-width: 18em;
   flex: 1;
@@ -445,7 +449,7 @@
   font-weight: 400;
   line-height: 1.3;
   white-space: nowrap;
-  width: 26vw;
+  width: 18vw;
 }
 .sv-rates strong small {
   font-size: 13px;
@@ -1213,7 +1217,7 @@
     align-items: flex-start;
     flex-direction: column;
     gap: 1.25em;
-    padding: 2em 0;
+    padding: 1.25em;
   }
   .sv-rates > div {
     padding-top: 0;

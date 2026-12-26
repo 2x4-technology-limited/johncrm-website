@@ -72,6 +72,63 @@ test('the sliding highlight follows the selected billing period in every languag
   }
 });
 
+test('all six pricing links and four hosting links carry the selected plan and period in every language', async () => {
+  const server = await createServer({
+    cacheDir: 'node_modules/.vite-subscription-test',
+    appType: 'custom',
+    server: { middlewareMode: true, hmr: false, ws: false, watch: null },
+  });
+  try {
+    const { Pricing } = await server.ssrLoadModule('/src/app/App.tsx');
+    const { Stays } = await server.ssrLoadModule('/src/app/services/ServicePage.tsx');
+    const { LanguageContext } = await server.ssrLoadModule('/src/app/translations/language.ts');
+    const origin = server.config.env.VITE_CRM_ORIGIN || 'https://app.johncrm.com';
+    const plans = [
+      { key: 'starter', month: '59', year: '590', annualRate: '49.17', credits: '2,500' },
+      { key: 'plus', month: '79', year: '790', annualRate: '65.83', credits: '10,000' },
+      { key: 'pro', month: '479', year: '4,788', annualRate: '399', credits: '50,000' },
+    ];
+    for (const [language, workspace, setup, billing] of [
+      ['EN', 'one workspace', 'finish setup for free', 'Workspace billing'],
+      ['CN', '一个工作区', '免费完成设置', '工作空间账单'],
+      ['HK', '一個工作區', '免費完成設定', '工作空間帳單'],
+    ]) {
+      for (const interval of ['month', 'year']) {
+        const render = (component, props) => renderToStaticMarkup(createElement(LanguageContext.Provider, { value: language },
+          createElement(component, { ...props, initialInterval: interval })));
+        const pricing = render(Pricing, { currency: 'USD', language });
+        const local = render(Pricing, { currency: 'HKD', language });
+        assert.ok(local.includes('HK$'), 'local estimates remain visible');
+        for (const plan of plans) assert.ok(local.includes('US$' + plan[interval]), 'show the actual USD charge');
+        const hosting = render(Stays).split('id="plans"')[1].split('</section>')[0];
+        for (const [html, choices, profile] of [[pricing, plans, ''], [hosting, plans.slice(1), '&profile=hospitality']]) {
+          assert.match(html, /class="plan-compare"><button[^>]*aria-expanded="false"/);
+          assert.equal((html.match(/class="rolling-price"/g) || []).length, choices.length);
+          const links = [...html.matchAll(/href="([^"]+\/g\/login\?[^"]+)"/g)].map(match => match[1].replaceAll('&amp;', '&'));
+          assert.deepEqual(links, choices.map(({ key }) =>
+            `${origin}/g/login?register=true${profile}&plan=${key}&interval=${interval}`));
+          for (const plan of choices) {
+            assert.ok(html.includes((profile ? 'USD ' : '$') + plan[interval]), `${language} ${plan.key} ${interval}`);
+            const rate = interval === 'year' ? plan.annualRate : plan.month;
+            assert.ok(html.includes('class="rolling-price"><span>' + (profile ? 'USD ' : '$') + rate + '</span>'),
+              'show the equivalent monthly price and keep the full charge visible');
+            assert.ok(html.includes(plan.credits));
+          }
+          const billingLink = html.split(`href="${origin}/g/billing"`)[1]?.split('</a>')[0];
+          assert.ok(billingLink?.endsWith('>' + billing), 'open standalone billing in ' + language);
+          for (const phrase of [workspace, setup, 'href="/docs#subscribe"', 'href="/docs#workspace-billing"']) {
+            assert.ok(html.includes(phrase), phrase);
+          }
+          assert.doesNotMatch(html, /free trial|免费试用|免費試用|Complete setup, then pay/i);
+        }
+        assert.ok(pricing.includes('href="#contact"'), 'Enterprise stays with Sales');
+      }
+    }
+  } finally {
+    await server.close();
+  }
+});
+
 test('plans do not claim features the product does not have', () => {
   const copy = source.slice(source.indexOf('const SITE_COPY'), source.indexOf('function Pricing('));
   const plans = [...copy.matchAll(/    pricing: \{[\s\S]*?\n    contact: \{/g)].map((match) => match[0]).join('\n');

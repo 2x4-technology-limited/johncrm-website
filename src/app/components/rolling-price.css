@@ -1,0 +1,15 @@
+.rolling-price { position: relative; display: inline-block; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rolling-price > [aria-hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .rolling-price:has(> [aria-hidden]:not(:empty)) > :first-child { opacity: 0; }
+  .rolling-price > [aria-hidden]:not(:empty) {
+    display: flex; position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+    mask-image: linear-gradient(transparent, currentColor 12%, currentColor 88%, transparent);
+  }
+  .rolling-price > [data-direction="up"] { --digit-offset: 100%; }
+  .rolling-price > [data-direction="down"] { --digit-offset: -100%; }
+  .rolling-price [data-to]::after { content: attr(data-to); white-space: pre; }
+  .rolling-price [data-from] { position: relative; animation: price-roll-in 300ms cubic-bezier(.22,.68,.26,1) both; }
+  .rolling-price [data-from]::before { content: attr(data-from); position: absolute; inset: 0; transform: translateY(calc(-1 * var(--digit-offset))); }
+}
+@keyframes price-roll-in { from { transform: translateY(var(--digit-offset)); } to { transform: translateY(0); } }

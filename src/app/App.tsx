@@ -34,11 +34,15 @@ import johnCrmLogo from '../assets/johncrm.svg';
 import { prefersReducedMotion, useAsciiTextRipple } from '../lib/useAsciiTextRipple';
 import DemoSlotPicker from './components/DemoSlotPicker';
 import BillingToggle, { type BillingInterval } from './components/BillingToggle';
+import SubscriptionHelp from './components/SubscriptionHelp';
+import { PlanComparison } from './components/PlanComparison';
+import { RollingPrice } from './components/rolling-price';
 import SlidingToggle from './components/SlidingToggle';
 import ProductStory from './components/ProductStory';
 import ProductMenu, { PRODUCTS, type ProductSlug } from './components/ProductMenu';
 import ProductPage from './components/ProductPage';
 import { SERVICES, wording } from './services/catalog';
+import { crmOrigin } from './services/presentation';
 import { WebsitePrice } from './services/WebsitePrice';
 import IndustriesMenu from './components/IndustriesMenu';
 import SupportMenu from './components/SupportMenu';
@@ -65,7 +69,7 @@ const DocsPage = lazy(() => import('./docs/DocsPage'));
 /* --------------------------------- contact --------------------------------- */
 
 // The `[Demo Request]` subject prefix lets the sales mailbox filter demo requests.
-const APP_SIGNUP_URL = 'https://app.johncrm.com/g/login?register=true';
+const APP_SIGNUP_URL = crmOrigin + '/g/login?register=true';
 const SALES_CONTACT_EMAIL = 'biz.johncrm@gmail.com';
 const SALES_SUBJECT = '[Demo Request] JOHN CRM';
 
@@ -326,8 +330,6 @@ type SiteCopy = {
   };
   pricing: {
     label: string;
-    heading: readonly string[];
-    mostPopular: string;
     perMonth: string;
     billedMonthly: string;
     billedAnnually: string;
@@ -437,15 +439,13 @@ const SITE_COPY: Record<LanguageCode, SiteCopy> = {
     },
     pricing: {
       label: 'Pricing',
-      heading: ['Transparent', 'Pricing'],
-      mostPopular: 'Recommended',
       perMonth: '/ month',
       billedMonthly: 'Billed monthly · No setup fee',
       billedAnnually: 'Billed {amount} / year · No setup fee',
       customPrice: 'Custom',
       enterpriseNote: 'Scoped by project requirements, milestone-based acceptance',
       channelNote:
-        'Set up for free. Subscribe to activate AI, messaging and live tools. Self-serve plans are billed in USD via Stripe. Local prices are estimates. Enterprise contracts are managed by our team.',
+        'Live messaging and tools require a subscription. AI replies are optional. Stripe bills in USD. Local prices are estimates. Our team manages Enterprise contracts.',
       plans: [
         {
           name: 'STARTER',
@@ -458,7 +458,7 @@ const SITE_COPY: Record<LanguageCode, SiteCopy> = {
             '1 seat and 1 GB of storage',
           ],
           tokenNote: '2,500 AI credits each month',
-          ctaLabel: 'Set up for free',
+          ctaLabel: 'Choose Starter',
           ctaHref: APP_SIGNUP_URL,
         },
         {
@@ -473,7 +473,7 @@ const SITE_COPY: Record<LanguageCode, SiteCopy> = {
             'Up to 5 team seats & 2 GB workspace storage',
           ],
           tokenNote: '10,000 shared AI credits each month',
-          ctaLabel: 'Set up for free',
+          ctaLabel: 'Choose Plus',
           ctaHref: APP_SIGNUP_URL,
           inverted: true,
         },
@@ -491,7 +491,7 @@ const SITE_COPY: Record<LanguageCode, SiteCopy> = {
             'Up to 25 team seats & 4 GB workspace storage',
           ],
           tokenNote: '50,000 shared AI credits each month',
-          ctaLabel: 'Set up for free',
+          ctaLabel: 'Choose Pro',
           ctaHref: APP_SIGNUP_URL,
         },
         {
@@ -618,15 +618,13 @@ const SITE_COPY: Record<LanguageCode, SiteCopy> = {
     },
     pricing: {
       label: '定价',
-      heading: ['透明', '定价'],
-      mostPopular: '推荐',
       perMonth: '/ 月',
       billedMonthly: '按月计费 · 免设置费',
       billedAnnually: '按年计费 {amount} / 年 · 免设置费',
       customPrice: '定制报价',
       enterpriseNote: '按项目需求报价，按里程碑验收',
       channelNote:
-        '免费设置工作区，订阅后即可启用 AI、消息和实际业务功能。自助套餐通过 Stripe 以美元结算，本地货币价格仅供参考。企业合同由专人管理。',
+        '订阅后即可收发客户消息并使用业务工具。您可自行选择是否启用 AI 回复。自助套餐通过 Stripe 以美元结算，本地货币价格仅供参考。企业合同由专人管理。',
       plans: [
         {
           name: 'STARTER',
@@ -639,7 +637,7 @@ const SITE_COPY: Record<LanguageCode, SiteCopy> = {
             '1 个席位与 1 GB 存储空间',
           ],
           tokenNote: '每月 2,500 点 AI 额度',
-          ctaLabel: '免费设置',
+          ctaLabel: '选择 Starter',
           ctaHref: APP_SIGNUP_URL,
         },
         {
@@ -654,7 +652,7 @@ const SITE_COPY: Record<LanguageCode, SiteCopy> = {
             '最多 5 个团队席位与 2 GB 工作区存储空间',
           ],
           tokenNote: '每月 10,000 点共享 AI 额度',
-          ctaLabel: '免费设置',
+          ctaLabel: '选择 Plus',
           ctaHref: APP_SIGNUP_URL,
           inverted: true,
         },
@@ -672,7 +670,7 @@ const SITE_COPY: Record<LanguageCode, SiteCopy> = {
             '最多 25 个团队席位与 4 GB 工作区存储空间',
           ],
           tokenNote: '每月 50,000 点共享 AI 额度',
-          ctaLabel: '免费设置',
+          ctaLabel: '选择 Pro',
           ctaHref: APP_SIGNUP_URL,
         },
         {
@@ -798,15 +796,13 @@ const SITE_COPY: Record<LanguageCode, SiteCopy> = {
     },
     pricing: {
       label: '定價',
-      heading: ['透明', '定價'],
-      mostPopular: '推薦',
       perMonth: '/ 月',
       billedMonthly: '按月計費 · 免設定費',
       billedAnnually: '按年計費 {amount} / 年 · 免設定費',
       customPrice: '自訂報價',
       enterpriseNote: '按項目需求報價，按里程碑驗收',
       channelNote:
-        '免費設定工作區，訂閱後即可啟用 AI、訊息及實際業務功能。自助計劃透過 Stripe 以美元結算，本地貨幣價格僅供參考。企業合約由專人管理。',
+        '訂閱後即可收發客戶訊息及使用業務工具。您可自行選擇是否啟用 AI 回覆。自助計劃透過 Stripe 以美元結算，本地貨幣價格僅供參考。企業合約由專人管理。',
       plans: [
         {
           name: 'STARTER',
@@ -819,7 +815,7 @@ const SITE_COPY: Record<LanguageCode, SiteCopy> = {
             '1 個席位及 1 GB 儲存空間',
           ],
           tokenNote: '每月 2,500 點 AI 額度',
-          ctaLabel: '免費設定',
+          ctaLabel: '選擇 Starter',
           ctaHref: APP_SIGNUP_URL,
         },
         {
@@ -834,7 +830,7 @@ const SITE_COPY: Record<LanguageCode, SiteCopy> = {
             '最多 5 個團隊席位與 2 GB 工作區儲存空間',
           ],
           tokenNote: '每月 10,000 點共用 AI 額度',
-          ctaLabel: '免費設定',
+          ctaLabel: '選擇 Plus',
           ctaHref: APP_SIGNUP_URL,
           inverted: true,
         },
@@ -852,7 +848,7 @@ const SITE_COPY: Record<LanguageCode, SiteCopy> = {
             '最多 25 個團隊席位與 4 GB 工作區儲存空間',
           ],
           tokenNote: '每月 50,000 點共用 AI 額度',
-          ctaLabel: '免費設定',
+          ctaLabel: '選擇 Pro',
           ctaHref: APP_SIGNUP_URL,
         },
         {
@@ -1870,8 +1866,12 @@ function Reviews() {
 
 /* --------------------------------- pricing --------------------------------- */
 
-function Pricing({ currency, language }: { currency: CurrencyCode; language: LanguageCode }) {
-  const [interval, setInterval] = useState<BillingInterval>('month');
+export function Pricing({ currency, language, initialInterval = 'month' }: {
+  currency: CurrencyCode;
+  language: LanguageCode;
+  initialInterval?: BillingInterval;
+}) {
+  const [interval, setInterval] = useState<BillingInterval>(initialInterval);
   const pricing = CURRENCY_PRICING[currency];
   const copy = SITE_COPY[language].pricing;
   const t = wording(language);
@@ -1880,99 +1880,56 @@ function Pricing({ currency, language }: { currency: CurrencyCode; language: Lan
     <section id="pricing" tabIndex={-1} data-motion-section className="bg-[#F8F8F6] py-32">
       <div className="mx-auto max-w-[85rem] px-6 lg:px-10">
         <div className="pricing-heading-layout">
-          <Reveal kind="heading">
-            <SectionLabel>{copy.label}</SectionLabel>
-            <h2
-              className={`mt-4 font-display text-6xl font-black uppercase lg:text-7xl ${
-                language === 'EN' ? 'leading-[0.9]' : 'leading-[1.15]'
-              }`}
-            >
-              <MotionLines lines={copy.heading} />
-            </h2>
-          </Reveal>
+          <h2 className="font-display font-semibold">{copy.label}</h2>
           <BillingToggle interval={interval} onChange={setInterval} />
         </div>
 
-        <div className="mt-12">
+        <div className="mt-7">
+          {currency !== "USD" && <p className="mb-3 text-black/65">{t("Local estimates · Billed in USD", "本地价格仅供参考 · 以美元结算", "本地價格僅供參考 · 以美元結算")}</p>}
           <div className="pricing-grid grid md:grid-cols-2 xl:grid-cols-4">
             {copy.plans.map((p, index) => {
               const planPrice = pricing.prices[p.priceKey];
+              const charge = CURRENCY_PRICING.USD.prices[p.priceKey];
               const isCustom = 'custom' in planPrice;
               const displayMonthly = isCustom
                 ? null
                 : interval === 'year'
                   ? planPrice.annualMonthly
                   : planPrice.monthly;
-              const billingNote = isCustom
+              // Local equivalents are estimates. Show the actual Stripe charge in USD.
+              const billingNote = 'custom' in charge
                 ? copy.enterpriseNote
                 : interval === 'year'
-                  ? copy.billedAnnually.replace('{amount}', formatCurrencyPrice(currency, planPrice.annual))
-                  : copy.billedMonthly;
+                  ? copy.billedAnnually.replace('{amount}', 'US' + formatCurrencyPrice('USD', charge.annual))
+                  : (currency === 'USD' ? '' : 'US' + formatCurrencyPrice('USD', charge.monthly) + ' · ') + copy.billedMonthly;
               const inv = p.inverted;
-              const smallPriceClass = `font-mono text-[9px] tracking-[0.15em] uppercase ${
-                inv ? 'text-white/35' : 'text-black/30'
-              }`;
-              const noteClass = `pricing-cost-note ${inv ? 'text-white/45' : 'text-black/40'}`;
+              const seats = { starter: 1, plus: 5, pro: 25, enterprise: null }[p.priceKey];
               const isExternal = p.ctaHref.startsWith('http');
               return (
                 <Reveal
                   key={p.name}
-                  delay={index * 90}
-                  distance={48}
-                  className={`pricing-card relative flex flex-col p-10 ${
-                    inv ? 'bg-black text-white' : 'border border-black/6 bg-white'
-                  }`}
+                  delay={index * 50}
+                  distance={12}
+                  className={`pricing-card relative flex flex-col ${inv ? 'bg-black text-white' : ''}`}
                 >
-                  {inv && (
-                    <span className="pricing-badge absolute -top-3.5 left-8 border border-white/20 bg-black px-3 py-1.5 font-mono text-[8px] tracking-[0.25em] uppercase text-white">
-                      {copy.mostPopular}
-                    </span>
-                  )}
-                  <div
-                    className={`pricing-name font-mono text-[9px] tracking-[0.3em] uppercase ${
-                      inv ? 'text-white/40' : 'text-black/30'
-                    }`}
-                  >
-                    {p.name}
-                  </div>
-                  <div className="pricing-cost mt-6">
+                  <h3 className="pricing-name">{p.name.charAt(0) + p.name.slice(1).toLowerCase()}</h3>
+                  <div className="pricing-cost" aria-live="polite" aria-atomic="true">
                     <div className="pricing-price flex items-baseline gap-2">
-                      <span className="font-display text-6xl font-black leading-none">
+                      <span className="font-display font-bold leading-none">
                         {displayMonthly !== null
-                          ? formatCurrencyPrice(currency, displayMonthly)
+                          ? <RollingPrice value={formatCurrencyPrice(currency, displayMonthly)} amount={displayMonthly} />
                           : copy.customPrice}
                       </span>
-                      {displayMonthly !== null && (
-                        <span className={smallPriceClass}>{copy.perMonth}</span>
-                      )}
+                      {displayMonthly !== null && <span className="font-mono">{copy.perMonth}</span>}
                     </div>
-                    <p className={`mt-2 ${noteClass}`}>{billingNote}</p>
+                    <p className="pricing-cost-note">{billingNote}</p>
                   </div>
-                  <p
-                    className={`mt-6 text-[12px] leading-relaxed ${
-                      inv ? 'text-white/45' : 'text-black/40'
-                    }`}
-                  >
-                    {p.blurb}
-                  </p>
-                  <ul className="pricing-features mt-6 flex flex-col gap-3 pt-6">
-                    {p.features.map((f) => (
-                      <li key={f} className="flex items-start gap-3">
-                        <Check
-                          size={12}
-                          strokeWidth={2.5}
-                          className={`mt-0.5 shrink-0 ${inv ? 'text-white/70' : 'text-black/60'}`}
-                        />
-                        <span
-                          className={`text-[12px] ${inv ? 'text-white/60' : 'text-black/55'}`}
-                        >
-                          {f}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                  <p className={`pricing-token-note mt-6 pt-5 ${noteClass}`}>{p.tokenNote}</p>
-                  <div className="mt-6 pt-2">
+                  <div className="pricing-allowances">
+                    {seats != null && <span>{seats === 1 ? t('1 seat', '1 个席位', '1 個席位') :
+                      t(seats + ' seats', seats + ' 个席位', seats + ' 個席位')}</span>}
+                    <span>{p.tokenNote}</span>
+                  </div>
+                  <div className="mt-auto">
                     <a
                       href={isCustom ? p.ctaHref : p.ctaHref + '&plan=' + p.priceKey + '&interval=' + interval}
                       {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
@@ -1986,7 +1943,22 @@ function Pricing({ currency, language }: { currency: CurrencyCode; language: Lan
               );
             })}
           </div>
-          <p className="mt-8 text-center text-black/40">{copy.channelNote}</p>
+          <PlanComparison>
+            <dl>
+              {copy.plans.map(plan => (
+                <div key={plan.priceKey}>
+                  <dt>{plan.name}</dt>
+                  <dd>{plan.blurb}
+                    <ul>{plan.features.map(feature => (
+                      <li key={feature}><Check size={14} className="shrink-0" aria-hidden />{feature}</li>
+                    ))}</ul>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mx-auto mb-4 max-w-2xl text-center">{copy.channelNote}</p>
+          </PlanComparison>
+          <p className="mx-auto text-center text-black/65"><SubscriptionHelp /></p>
           <aside className="pricing-website">
             <div>
               <h3>{t('Custom Website', '定制网站', '訂製網站')}</h3>

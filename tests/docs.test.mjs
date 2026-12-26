@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 let server, catalog, search, ui, DocsPage, LanguageContext;
 before(async () => {
-  server = await createServer({ root: fileURLToPath(new URL('..', import.meta.url)), cacheDir: 'node_modules/.vite-docs-test', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null } });
+  server = await createServer({ root: fileURLToPath(new URL('..', import.meta.url)), cacheDir: 'node_modules/.vite-docs-test', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false, watch: null } });
   catalog = await server.ssrLoadModule('/src/app/docs/content.ts');
   search = await server.ssrLoadModule('/src/app/docs/search.ts');
   ({ DOCS_UI: ui } = await server.ssrLoadModule('/src/app/docs/ui.ts'));
@@ -88,4 +88,44 @@ test('unknown docs routes have a localized recovery page and trailing slashes re
   assert.doesNotMatch(missing, /class="docs-section"/);
   const trailing = renderToStaticMarkup(createElement(DocsPage, { path: '/docs/' }));
   assert.ok(trailing.includes('class="docs-section"'));
+});
+
+test('subscription and billing help is linked, translated and searchable in every locale', () => {
+  for (const [language, checkout, business, renewal, manual, manager, access, receipts, cancellation] of [
+    ['EN', 'Finish setup first', 'Add business details', 'renews', 'manual replies', 'billing manager', 'uses no team seat', 'Email future receipts', 'Resume plan'],
+    ['CN', '先完成设置', '添加公司信息', '自动续订', '手动回复', '账单管理员', '不占用团队席位', '自动发送今后的收据', '恢复订阅'],
+    ['HK', '先完成設定', '加入公司資料', '自動續訂', '手動回覆', '帳單管理員', '不佔用團隊席位', '自動電郵日後的收據', '恢復訂閱'],
+  ]) {
+    const html = renderToStaticMarkup(createElement(LanguageContext.Provider, { value: language },
+      createElement(DocsPage, { path: '/docs' })));
+    const signup = html.split('id="subscribe"')[1].split('</section>')[0];
+    const billing = html.split('id="workspace-billing"')[1].split('</section>')[0];
+    for (const phrase of [checkout, business, renewal, manual, 'Stripe', 'href="/#pricing"', 'href="/services/airbnb/#plans"']) {
+      assert.ok(signup.includes(phrase), phrase);
+    }
+    for (const phrase of [manager, access, receipts, cancellation, 'href="/terms-of-service#termination"']) {
+      assert.ok(billing.includes(phrase), phrase);
+    }
+    assert.ok(search.searchDocs(checkout, language).some(result => result.href === '/docs#subscribe'));
+    assert.ok(search.searchDocs(receipts, language).some(result => result.href === '/docs#workspace-billing'));
+  }
+});
+
+test('billing help distinguishes the standalone page, owner controls and two invoice types', () => {
+  const origin = server.config.env.VITE_CRM_ORIGIN || 'https://app.johncrm.com';
+  for (const [language, page, scope, recover, ownerTab, ownerAction, view, edit, credits, issue] of [
+    ['EN', 'Workspace billing', 'no CRM access', 'Resolve payment', 'Workspace → Workspace Billing', 'Open workspace billing', 'View invoice', 'Edit in Stripe', 'eligible AI credit purchases', 'Create invoice'],
+    ['CN', '工作空间账单', '不授予 CRM 访问权限', '处理未付款项', '工作区 → 工作区账务', '打开工作区账单', '查看发票', '在 Stripe 编辑', '符合条件的 AI 点数购买记录', '创建发票'],
+    ['HK', '工作空間帳單', '不會授予 CRM 存取權限', '處理未付款項', '工作區 → 工作區帳務', '開啟工作區帳單', '查看發票', '在 Stripe 編輯', '符合條件的 AI 點數購買記錄', '建立發票'],
+  ]) {
+    const html = renderToStaticMarkup(createElement(LanguageContext.Provider, { value: language },
+      createElement(DocsPage, { path: '/docs' })));
+    const billing = html.split('id="workspace-billing"')[1].split('</section>')[0];
+    for (const phrase of [`href="${origin}/g/billing"`, page, scope, recover, ownerTab, ownerAction]) {
+      assert.ok(billing.includes(phrase), phrase);
+    }
+    const items = billing.split('<li>').slice(1).map(item => item.split('</li>')[0]);
+    assert.ok(items.some(item => item.includes(view) && item.includes(edit)), language + ' subscription invoices');
+    assert.ok(items.some(item => item.includes(credits) && item.includes(issue)), language + ' eligible credit purchases');
+  }
 });
