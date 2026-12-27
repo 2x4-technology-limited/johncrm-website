@@ -208,6 +208,7 @@ export function Website() {
     data.set('email', email.trim());
     data.set('requirements', requirements.trim());
     data.set('language', language);
+    data.set('offer', 'plus14');
     data.set('links', JSON.stringify(links.map((s) => s.trim()).filter(Boolean)));
     for (const file of files) data.append('files', file);
     setBusy(true);
@@ -273,16 +274,16 @@ export function Website() {
               <b>{t('One payment after approval.', '审核通过后一次付款。', '審批通過後一次付款。')}</b>
               <p>
                 {t(
-                  'Your 14-day WebChat trial starts at delivery. Choose Plus or higher to keep WebChat. No automatic charge.',
-                  '交付后可免费试用 WebChat 14 天，不会自动扣费。如需继续使用，请选择 Plus 或更高方案。',
-                  '交付後可免費試用 WebChat 14 天，不會自動扣費。如需繼續使用，請選擇 Plus 或以上計劃。',
+                  'Get 14 days of JOHN CRM Plus with WebChat. After payment, we’ll email your code and add it to your order. Redeem anytime until 30 days after delivery. Plus starts once you redeem and your site is delivered. No card needed to redeem. No automatic renewal.',
+                  '含 14 天 JOHN CRM Plus 和 WebChat。付款后，您可以在邮件和网站订单中查看兑换码。请在网站交付后 30 天内完成兑换，也可提前兑换。网站交付且兑换成功后，Plus 随即生效。兑换无需绑卡，到期不会自动续费。',
+                  '包括 14 天 JOHN CRM Plus 及 WebChat。付款後，你可在電郵及網站訂單中查看兌換碼。請在網站交付後 30 天內完成兌換，亦可提早兌換。網站交付並完成兌換後，Plus 隨即生效。兌換毋須綁定信用卡，到期不會自動續訂。',
                 )}
               </p>
               <small>
                 {t(
-                  '2,500 AI credits in total · One seat · 1 GB',
-                  '共 2,500 AI 点数 · 一个席位 · 1 GB',
-                  '共 2,500 AI 點數 · 一個席位 · 1 GB',
+                  '5,000 AI credits in total · Up to 5 seats · 2 GB',
+                  '共 5,000 AI 点数 · 最多 5 个席位 · 2 GB',
+                  '共 5,000 AI 點數 · 最多 5 個席位 · 2 GB',
                 )}
               </small>
             </>
