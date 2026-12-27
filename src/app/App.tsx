@@ -34,7 +34,7 @@ import johnCrmLogo from '../assets/johncrm.svg';
 import { prefersReducedMotion, useAsciiTextRipple } from '../lib/useAsciiTextRipple';
 import DemoSlotPicker from './components/DemoSlotPicker';
 import BillingToggle, { type BillingInterval } from './components/BillingToggle';
-import SubscriptionHelp from './components/SubscriptionHelp';
+import { SubscriptionLinks } from './components/SubscriptionHelp';
 import { PlanComparison } from './components/PlanComparison';
 import { RollingPrice } from './components/rolling-price';
 import SlidingToggle from './components/SlidingToggle';
@@ -340,6 +340,7 @@ type SiteCopy = {
       name: string;
       priceKey: PricedPlanKey;
       blurb: string;
+      highlights: readonly [string, string];
       features: readonly string[];
       tokenNote: string;
       ctaLabel: string;
@@ -451,6 +452,7 @@ const SITE_COPY: Record<LanguageCode, SiteCopy> = {
           name: 'STARTER',
           priceKey: 'starter',
           blurb: 'For a solo business answering customer questions.',
+          highlights: ['WhatsApp Business inbox', 'Multilingual AI replies'],
           features: [
             'WhatsApp Business',
             'Multilingual AI replies',
@@ -465,6 +467,7 @@ const SITE_COPY: Record<LanguageCode, SiteCopy> = {
           name: 'PLUS',
           priceKey: 'plus',
           blurb: 'For small teams, holiday rentals and restaurants.',
+          highlights: ['WebChat for your website', 'Standard or Airbnb workspace'],
           features: [
             'Everything in Starter',
             'WebChat for your website',
@@ -481,6 +484,7 @@ const SITE_COPY: Record<LanguageCode, SiteCopy> = {
           name: 'PRO',
           priceKey: 'pro',
           blurb: 'For growing teams automating customer service across every messaging channel.',
+          highlights: ['Messenger and Instagram', 'Automations and team calendar'],
           features: [
             'Everything in PLUS',
             'All messaging channels: WhatsApp Business API, Messenger, Instagram & WebChat',
@@ -498,6 +502,7 @@ const SITE_COPY: Record<LanguageCode, SiteCopy> = {
           name: 'Enterprise',
           priceKey: 'enterprise',
           blurb: 'For organizations with custom integrations, modules, security, and scale requirements.',
+          highlights: ['Custom API integrations', 'Tailored modules and skills'],
           features: [
             'Everything in PRO',
             'Users directory & customer profiles',
@@ -630,6 +635,7 @@ const SITE_COPY: Record<LanguageCode, SiteCopy> = {
           name: 'STARTER',
           priceKey: 'starter',
           blurb: '适合独立经营、亲自回复客户的商家。',
+          highlights: ['WhatsApp Business 收件箱', '多语言 AI 回复'],
           features: [
             'WhatsApp Business',
             '多语言 AI 回复',
@@ -644,6 +650,7 @@ const SITE_COPY: Record<LanguageCode, SiteCopy> = {
           name: 'PLUS',
           priceKey: 'plus',
           blurb: '适合小型团队、民宿和餐厅。',
+          highlights: ['网站在线聊天（WebChat）', '标准或 Airbnb 民宿工作区'],
           features: [
             '包含 Starter 全部功能',
             '网站在线聊天（WebChat）',
@@ -660,6 +667,7 @@ const SITE_COPY: Record<LanguageCode, SiteCopy> = {
           name: 'PRO',
           priceKey: 'pro',
           blurb: '适合在全消息渠道自动化客户服务的成长型团队。',
+          highlights: ['Messenger 和 Instagram', '自动化流程与团队日历'],
           features: [
             '包含 PLUS 全部功能',
             '全消息渠道：WhatsApp Business API、Messenger、Instagram 与 WebChat',
@@ -677,6 +685,7 @@ const SITE_COPY: Record<LanguageCode, SiteCopy> = {
           name: '企业版',
           priceKey: 'enterprise',
           blurb: '为有自定义集成、模块定制、安全合规与规模化需求的组织而设。',
+          highlights: ['自定义 API 集成', '定制模块与技能'],
           features: [
             '包含 PRO 全部功能',
             '用户目录与客户档案管理',
@@ -808,6 +817,7 @@ const SITE_COPY: Record<LanguageCode, SiteCopy> = {
           name: 'STARTER',
           priceKey: 'starter',
           blurb: '適合獨立經營、親自回覆客戶的商戶。',
+          highlights: ['WhatsApp Business 收件匣', '多語言 AI 回覆'],
           features: [
             'WhatsApp Business',
             '多語言 AI 回覆',
@@ -822,6 +832,7 @@ const SITE_COPY: Record<LanguageCode, SiteCopy> = {
           name: 'PLUS',
           priceKey: 'plus',
           blurb: '適合小型團隊、民宿及餐廳。',
+          highlights: ['網站即時聊天（WebChat）', '標準或 Airbnb 民宿工作區'],
           features: [
             '包含 Starter 全部功能',
             '網站即時聊天（WebChat）',
@@ -838,6 +849,7 @@ const SITE_COPY: Record<LanguageCode, SiteCopy> = {
           name: 'PRO',
           priceKey: 'pro',
           blurb: '適合在全訊息渠道自動化客戶服務的成長型團隊。',
+          highlights: ['Messenger 及 Instagram', '自動化流程及團隊日曆'],
           features: [
             '包含 PLUS 全部功能',
             '全訊息渠道：WhatsApp Business API、Messenger、Instagram 與 WebChat',
@@ -855,6 +867,7 @@ const SITE_COPY: Record<LanguageCode, SiteCopy> = {
           name: '企業版',
           priceKey: 'enterprise',
           blurb: '為有自訂整合、模組訂造、安全合規與規模化需求的組織而設。',
+          highlights: ['自訂 API 整合', '度身訂造的模組與技能'],
           features: [
             '包含 PRO 全部功能',
             '用戶目錄與客戶檔案管理',
@@ -1929,16 +1942,19 @@ export function Pricing({ currency, language, initialInterval = 'month' }: {
                       t(seats + ' seats', seats + ' 个席位', seats + ' 個席位')}</span>}
                     <span>{p.tokenNote}</span>
                   </div>
-                  <div className="mt-auto">
-                    <a
-                      href={isCustom ? p.ctaHref : p.ctaHref + '&plan=' + p.priceKey + '&interval=' + interval}
-                      {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                      className={`pricing-cta site-action${inv ? ' site-action--light' : ''}`}
-                    >
-                      <span>{p.ctaLabel}</span>
-                      <ArrowRight size={13} aria-hidden="true" />
-                    </a>
-                  </div>
+                  <ul className="pricing-highlights">
+                    {p.highlights.map(feature => (
+                      <li key={feature}><Check size={16} aria-hidden />{feature}</li>
+                    ))}
+                  </ul>
+                  <a
+                    href={isCustom ? p.ctaHref : p.ctaHref + '&plan=' + p.priceKey + '&interval=' + interval}
+                    {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                    className={`pricing-cta site-action${inv ? ' site-action--light' : ''}`}
+                  >
+                    <span>{p.ctaLabel}</span>
+                    <ArrowRight size={13} aria-hidden="true" />
+                  </a>
                 </Reveal>
               );
             })}
@@ -1957,9 +1973,13 @@ export function Pricing({ currency, language, initialInterval = 'month' }: {
               ))}
             </dl>
             <p className="mx-auto mb-4 max-w-2xl text-center">{copy.channelNote}</p>
+            <p className="pricing-help"><SubscriptionLinks /></p>
           </PlanComparison>
-          <p className="mx-auto text-center text-black/65"><SubscriptionHelp /></p>
           <aside className="pricing-website">
+            <div className="website-samples" aria-hidden="true">
+              <span><img src="/services/images/parfum.small.webp" loading="lazy" alt="" /></span>
+              <span><img src="/services/images/villa.small.webp" loading="lazy" alt="" /></span>
+            </div>
             <div>
               <h3>{t('Custom Website', '定制网站', '訂製網站')}</h3>
               <p>{t('One page. Designed around you.', '一页网站，为您量身打造。', '一頁網站，為您度身打造。')}</p>

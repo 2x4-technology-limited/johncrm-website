@@ -100,6 +100,16 @@ test('all six pricing links and four hosting links carry the selected plan and p
         const local = render(Pricing, { currency: 'HKD', language });
         assert.ok(local.includes('HK$'), 'local estimates remain visible');
         for (const plan of plans) assert.ok(local.includes('US$' + plan[interval]), 'show the actual USD charge');
+        const [cards, disclosure] = pricing.split('<aside class="plan-compare">');
+        const [comparison, afterComparison] = disclosure.split('</aside>');
+        const highlights = [...cards.matchAll(/<ul class="pricing-highlights">(.*?)<\/ul>/g)];
+        assert.equal(highlights.length, 4);
+        for (const [, list] of highlights) assert.equal(list.match(/<li>/g)?.length, 2);
+        const details = [...comparison.matchAll(/<dd>(.*?)<\/dd>/g)];
+        assert.equal(details.length, 4);
+        for (const [, list] of details) assert.ok(list.match(/<li>/g).length > 2);
+        assert.ok(comparison.includes('href="/docs#subscribe"'));
+        assert.ok(afterComparison.startsWith('<aside class="pricing-website">'));
         const hosting = render(Stays).split('id="plans"')[1].split('</section>')[0];
         for (const [html, choices, profile] of [[pricing, plans, ''], [hosting, plans.slice(1), '&profile=hospitality']]) {
           assert.match(html, /class="plan-compare"><button[^>]*aria-expanded="false"/);
@@ -116,8 +126,11 @@ test('all six pricing links and four hosting links carry the selected plan and p
           }
           const billingLink = html.split(`href="${origin}/g/billing"`)[1]?.split('</a>')[0];
           assert.ok(billingLink?.endsWith('>' + billing), 'open standalone billing in ' + language);
-          for (const phrase of [workspace, setup, 'href="/docs#subscribe"', 'href="/docs#workspace-billing"']) {
-            assert.ok(html.includes(phrase), phrase);
+          for (const phrase of [workspace, setup]) {
+            assert.equal(html.includes(phrase), html === hosting, 'Only hosting explains setup here');
+          }
+          for (const path of ['/docs#subscribe', '/docs#workspace-billing']) {
+            assert.ok(html.includes('href="' + path + '"'), path);
           }
           assert.doesNotMatch(html, /free trial|免费试用|免費試用|Complete setup, then pay/i);
         }

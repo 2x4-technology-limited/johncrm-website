@@ -12,6 +12,15 @@ export default function SubscriptionHelp() {
         '每份订阅适用于一个工作区。立即付款或先免费完成设置。',
         '每份訂閱適用於一個工作區。立即付款或先免費完成設定。',
       )}{' '}
+      <SubscriptionLinks />
+    </>
+  );
+}
+
+export function SubscriptionLinks() {
+  const t = wording(useContext(LanguageContext));
+  return (
+    <>
       <a href="/docs#subscribe" className="underline underline-offset-4">
         {t('How to subscribe', '如何订阅', '如何訂閱')}
       </a>
