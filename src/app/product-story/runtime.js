@@ -25,7 +25,7 @@ export function mountProductStory(root, {host, language: initialLanguage='en', o
  const tick = root.querySelector('#knowledge-ready img').src;
  const retailPhoto = `<img class="retail-product-photo" src="${$('retail-photo-source').src}" width="1400" height="1749" alt="Product photo of the red sweatshirt">`;
  const avatar = (text, tone='') => `<span class="avatar ${tone}">${text}</span>`;
- const bubble = (message, sent, i) => `<div class="bubble ${sent?'sent':''}" data-message="${i}">${message}<span class="time">${sent?'09:41':'09:42'} ${sent?'<span class="double-tick">✓✓</span>':''}</span></div>`;
+ const bubble = (message, sent, i) => `<div class="bubble ${sent?'sent':''}" data-message="${i}">${message}<span class="time">${sent?'09:41':'09:42'} ${sent?icon('double-tick'):''}</span></div>`;
  function phoneMarkup(internal) {
   const messages = internal ? [
    ['How many freight cartons are in inventory?',true],
@@ -66,7 +66,7 @@ export function mountProductStory(root, {host, language: initialLanguage='en', o
      </div>
     </div>
    </div>` : `
-   <div class="john-response">${avatar('J','john')}<div class="retail-reply"><p>Yes! Red is available in S, M and L.</p>${retailPhoto}<small>09:42 ✓✓</small></div></div>
+   <div class="john-response">${avatar('J','john')}<div class="retail-reply"><p>Yes! Red is available in S, M and L.</p>${retailPhoto}<small>09:42 ${icon('double-tick')}</small></div></div>
    <div class="retail-followup">Can I try it in store?</div>
    <div class="retail-note"><img src="${tick}" alt="">A helpful answer. A connected team.</div>`;
   return `
