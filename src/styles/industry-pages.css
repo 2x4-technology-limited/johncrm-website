@@ -44,7 +44,7 @@
 .industry-page :is(h1, h2, h3, p) { margin: 0; }
 .industry-page [data-scene] { --enter: 1; --exit: 0; }
 .industry-page :is(button, a) { -webkit-tap-highlight-color: transparent; }
-.industry-page .site-action:not(.site-action--text) { border-radius: var(--radius-control); }
+.industry-page .site-action:not(.site-action--text, .site-action--outline) { border-radius: var(--radius-control); }
 .industry-page :is(button, a):focus-visible { outline: 3px solid #2582a5; outline-offset: 3px; }
 
 .industry-hero, .industry-next {
@@ -57,6 +57,7 @@
   color: var(--paper);
 }
 .industry-hero {
+  container-type: inline-size;
   display: grid;
   grid-template-columns: 1fr auto;
   grid-template-rows: 1fr auto;
@@ -93,8 +94,7 @@
 .industry-hero h1, .industry-next strong {
   font-family: IndustryInter, Inter, sans-serif;
   font-weight: 800;
-  font-size: var(--display-size, 10.9vw);
-  letter-spacing: -.044em;
+  letter-spacing: -.032em;
   line-height: .98;
   white-space: nowrap;
   margin-left: -.05em;
@@ -102,15 +102,17 @@
 .industry-hero h1 {
   grid-column: 1 / -1;
   align-self: start;
+  font-size: var(--display-size, 10.9vw);
+  text-transform: uppercase;
   transform: translateX(calc(var(--exit) * -6vw));
   animation: industry-enter .9s var(--industry-ease) both;
 }
-.industry-page--retail { --display-size: 15.5vw; --focus: 71%; }
-.industry-page--restaurants { --display-size: 11.5vw; --focus: 79%; --level: 8%; }
-.industry-page--hospitality { --display-size: 11.8vw; }
-.industry-page--healthcare { --display-size: 9.5vw; --level: 15%; }
-.industry-page--insurance { --display-size: 9.7vw; --level: 12%; }
-.industry-page--education { --display-size: 10.7vw; --level: 15%; }
+.industry-page--retail { --display-size: 14.5vw; --focus: 71%; }
+.industry-page--restaurants { --display-size: 9vw; --focus: 79%; --level: 8%; }
+.industry-page--hospitality { --display-size: 10.5vw; }
+.industry-page--healthcare { --display-size: 7.5vw; --level: 15%; }
+.industry-page--insurance { --display-size: 8.5vw; --level: 12%; }
+.industry-page--education { --display-size: 9vw; --level: 15%; }
 .industry-page--automotive { --display-size: 11vw; --focus: 60%; }
 .industry-page:lang(zh-HK) { --han: IndustryHanHK; }
 .industry-page:lang(zh) :is(.industry-hero h1, .industry-next strong) {
@@ -235,38 +237,48 @@
   }
   .industry-scene-tabs.site-toggle button:not([aria-selected="true"]) { height: var(--row); }
   .industry-scene-tabs.site-toggle button[aria-selected="true"] { align-items: flex-start; padding-block: 1em; }
-  .industry-scene-tabs button + button::after {
-    content: '';
-    position: absolute;
-    inset: calc(var(--toggle-gap) * -.5) .4em auto;
-    border-top: 1px solid #d1d7d3;
-  }
 }
 .industry-closing {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 24px 3.2vw;
-  margin: 0 var(--gutter) clamp(40px, 5vw, 94px);
-  padding: clamp(28px, 2.7vw, 54px) 0;
-  border-block: 1px solid #b8c5c3;
+  width: min(80rem, 100% - 2 * var(--gutter));
+  margin: 0 auto clamp(40px, 5vw, 94px);
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
 }
-.industry-closing h2 { margin-right: auto; }
+.industry-closing .browser-previews span:first-child img { object-position: center top; }
+.industry-closing .browser-previews span:last-child img { object-position: var(--focus, 65%) var(--level, 32%); }
+.industry-integrations svg {
+  display: inline-block;
+  width: .85em;
+  height: .85em;
+  margin-left: .2em;
+  vertical-align: -.05em;
+}
 .industry-next {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
+  row-gap: .1em;
+  font-size: 9.5vw;
+  text-transform: uppercase;
   padding: clamp(48px, 5.7vw, 130px) var(--gutter);
 }
 .industry-next img { object-position: 65% 15%; transform: scale(calc(1.09 - var(--enter) * .09)); }
 .industry-next[data-industry="restaurants"] img { object-position: 65% 75%; }
 .industry-next:is([data-industry="hospitality"], [data-industry="automotive"]) img { object-position: 65% 52%; }
 .industry-next::before {
-  background: linear-gradient(90deg, #06171da3, #06171d48 48%, transparent 68%, #06171d75);
+  background: linear-gradient(90deg, #06171da3, #06171d69 48%, #06171d40 72%, #06171d80);
 }
-.industry-next span { font-size: clamp(18px, 1.95vw, 36px); letter-spacing: -.035em; }
-.industry-next strong { grid-column: 1; font-size: 9.5vw; margin-top: .1em; }
-.industry-next > svg { width: 10vw; height: 10vw; margin-right: -1.3vw; filter: drop-shadow(0 2px 8px #06171d52); }
+/* Keep the wider capital letters clear of the portraits. */
+.industry-next:lang(en)[data-industry="healthcare"] { font-size: 7.6vw; }
+.industry-next:lang(en)[data-industry="insurance"] { font-size: 8.5vw; }
+.industry-next span { font-size: clamp(14px, 1.45vw, 26px); font-weight: 600; letter-spacing: .045em; }
+.industry-next strong { grid-column: 1; }
+.industry-next > svg {
+  width: 1cap;
+  height: 1cap;
+  overflow: visible;
+  stroke-width: max(18px, 45px - 3.8vw);
+  filter: drop-shadow(0 2px 8px #06171d52);
+}
 .industry-page .industry-next:focus-visible { outline-offset: -6px; outline-color: white; }
 .industry-links {
   display: flex;
@@ -289,7 +301,7 @@
 }
 .industry-links svg { width: 1.4em; height: 1.4em; stroke-width: 1.6; }
 @media (hover: hover) {
-  .industry-links a:hover, .industry-scene-tabs.site-toggle button:hover { color: var(--teal); }
+  .industry-links a:hover, .industry-integrations:hover, .industry-scene-tabs.site-toggle button:hover { color: var(--teal); }
   .industry-scene-tabs button[aria-selected="false"]:hover { background: #102a3208; }
   .industry-next:hover img { scale: 1.035; }
   .industry-next:hover > svg { translate: .4vw -.4vw; }
@@ -304,9 +316,12 @@
 @keyframes cinema-settle { from { scale: 1.04; } to { scale: 1; } }
 
 @media (max-width: 899px) {
-  .industry-page { --gutter: 24px; --edge: 12px; }
+  .industry-page { --gutter: 24px; --edge: 12px; --heading-limit: 15cqi; }
   .industry-hero { height: clamp(520px, 74svh, 720px); }
-  .industry-hero h1 { font-size: calc(var(--display-size) * 1.18); }
+  /* Fit uppercase names to the space inside the photo's padding. */
+  .industry-page--retail { --heading-limit: 22vw; }
+  .industry-page--restaurants { --heading-limit: 8.4vw; }
+  .industry-hero h1 { font-size: min(var(--display-size) * 1.18, var(--heading-limit)); }
   .industry-hero__copy { max-width: 350px; }
   .industry-story {
     scroll-margin-top: calc(var(--header) - 22px);
@@ -329,8 +344,6 @@
   .industry-scene-tabs button svg:last-child, .industry-scene-tabs small { display: none; }
   .industry-page .industry-caption { display: block; margin-top: 16px; min-height: 3.2em; line-height: 1.6; color: #465d62; }
   .industry-more { margin-top: 0; }
-  .industry-closing h2 { width: 100%; font-size: 34px; }
-  .industry-closing { column-gap: 24px; }
   .industry-links { display: grid; grid-template-columns: repeat(3, auto); }
 }
 @media (max-width: 767px) {
@@ -352,22 +365,18 @@
   .industry-page--restaurants .industry-hero::before {
     background: linear-gradient(0deg, #0b100e6e, transparent 47%), linear-gradient(180deg, #04141875, transparent 30%);
   }
-  .industry-page--restaurants .industry-hero h1 { font-size: min(12.25vw, 60px); }
+  .industry-page--restaurants .industry-hero h1 { font-size: min(13.9cqi, 60px); }
 }
 @media (max-width: 560px) {
   .industry-page { --edge: 9px; --gutter: 20px; }
-  .industry-hero h1 { font-size: 14vw; }
-  .industry-page--retail .industry-hero h1 { font-size: 22vw; }
+  .industry-hero h1 { font-size: var(--heading-limit); }
   .industry-page:lang(zh) .industry-hero h1 { font-size: 18vw; }
   .industry-hero__copy > p { max-width: 17em; text-wrap: pretty; }
   .industry-notification { gap: 10px; padding: 10px; }
   .industry-notification > svg { margin-left: .3em; width: 21px; height: 21px; }
   .industry-scene-tabs.site-toggle button { font-size: 13px; }
   .industry-links { grid-template-columns: repeat(2, 1fr); row-gap: 4px; }
-  .industry-closing { gap: 18px; }
-  .industry-next { padding-block: 40px; }
-  .industry-next strong { font-size: 11vw; }
-  .industry-next > svg { width: 14vw; height: 14vw; }
+  .industry-next { padding-block: 40px; font-size: 10vw; }
 }
 @media (max-width: 379px) {
   .industry-page { --gutter: 16px; }

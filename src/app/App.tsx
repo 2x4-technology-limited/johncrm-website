@@ -43,7 +43,8 @@ import ProductMenu, { PRODUCTS, type ProductSlug } from './components/ProductMen
 import ProductPage from './components/ProductPage';
 import { SERVICES, wording } from './services/catalog';
 import { crmOrigin } from './services/presentation';
-import { WebsitePrice } from './services/WebsitePrice';
+import { WebsitePrice, websiteOffer } from './services/WebsitePrice';
+import BrowserPreviews from './components/BrowserPreviews';
 import IndustriesMenu from './components/IndustriesMenu';
 import SupportMenu from './components/SupportMenu';
 import { INDUSTRIES } from './industries/catalog';
@@ -1976,13 +1977,10 @@ export function Pricing({ currency, language, initialInterval = 'month' }: {
             <p className="pricing-help"><SubscriptionLinks /></p>
           </PlanComparison>
           <aside className="pricing-website">
-            <div className="website-samples" aria-hidden="true">
-              <span><img src="/services/images/parfum.small.webp" loading="lazy" alt="" /></span>
-              <span><img src="/services/images/villa.small.webp" loading="lazy" alt="" /></span>
-            </div>
+            <BrowserPreviews back="/services/images/parfum.small.webp" front="/services/images/villa.small.webp" />
             <div>
               <h3>{t('Custom Website', '定制网站', '訂製網站')}</h3>
-              <p>{t('One page. Designed around you.', '一页网站，为您量身打造。', '一頁網站，為您度身打造。')}</p>
+              <p>{t(...websiteOffer)}</p>
             </div>
             <WebsitePrice />
             <a className="site-action site-action--outline" href="/services/custom-website/">

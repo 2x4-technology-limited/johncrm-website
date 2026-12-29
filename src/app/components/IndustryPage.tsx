@@ -11,6 +11,7 @@ import Insurance from '../industries/Insurance';
 import Restaurant from '../industries/Restaurant';
 import Retail from '../industries/Retail';
 import SlidingToggle from './SlidingToggle';
+import BrowserPreviews from './BrowserPreviews';
 import '../../styles/industry-pages.css';
 
 export const industryPreviews = {
@@ -77,16 +78,28 @@ function IndustryStory({ industry }: { industry: IndustrySlug }) {
 
 function ExploreIndustries({ industry }: { industry: IndustrySlug }) {
   const t = useWords();
+  const lang = LANGUAGE_TAGS[useContext(LanguageContext)];
   const index = INDUSTRIES.findIndex(item => item.slug === industry);
+  const [description, descriptionCN, descriptionHK] = INDUSTRIES[index].description;
   const next = INDUSTRIES[(index + 1) % INDUSTRIES.length];
   return (
     <>
       <section className="industry-closing">
-        <h2>{t('Make JOHN your own.', '定制您的 JOHN。', '訂製你的 JOHN。')}</h2>
-        <a className="site-action site-action--text" href="/product/integrations/">
-          {t('Explore integrations', '探索集成', '探索整合')}<ArrowUpRight aria-hidden="true" />
-        </a>
-        <a className="site-action" href={industry === 'restaurants' ? '/?service=kitchens#contact' : '/#contact'}>
+        <BrowserPreviews
+          back={`/industries/previews/${industry}.${lang}.png`}
+          front={INDUSTRY_CONTENT[industry].image}
+        />
+        <div>
+          <h2>{t('Make JOHN your own.', '定制您的 JOHN。', '訂製你的 JOHN。')}</h2>
+          <small>{t(description, descriptionCN, descriptionHK)}</small>
+        </div>
+        <div>
+          <a className="industry-integrations" href="/product/integrations/">
+            {t('Explore integrations', '探索集成', '探索整合')}<ArrowUpRight aria-hidden="true" />
+          </a>
+          <small>{t('Connect your tools and data.', '连接您的工具和数据。', '連接你的工具和資料。')}</small>
+        </div>
+        <a className="site-action site-action--outline" href={industry === 'restaurants' ? '/?service=kitchens#contact' : '/#contact'}>
           {t('Talk to our team', '联系我们的团队', '聯絡我們的團隊')}<ArrowRight aria-hidden="true" />
         </a>
       </section>
@@ -95,7 +108,10 @@ function ExploreIndustries({ industry }: { industry: IndustrySlug }) {
           <img src={INDUSTRY_CONTENT[next.slug].image} loading="lazy" alt="" />
           <span>{t('Next industry', '下一个行业', '下一個行業')}</span>
           <strong>{t(next.name, next.cn, next.hk)}</strong>
-          <ArrowUpRight strokeWidth={1.25} aria-hidden="true" />
+          {/* Use the Services Airbnb arrow without loading the full set of letter outlines. */}
+          <svg viewBox="0 0 716 716" aria-hidden="true" fill="none" stroke="currentColor" strokeLinejoin="round">
+            <path d="M0 599L433 166H143V0H716V573H550V283L117 716Z" />
+          </svg>
         </a>
         <div className="industry-links">
           {INDUSTRIES.filter(item => item.slug !== industry).map(({ slug, name, cn, hk, icon: Icon }) => (

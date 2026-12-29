@@ -2,7 +2,7 @@ import { useCallback, useContext, useEffect, useRef, useState, type FormEvent } 
 import { ArrowLeft, ArrowRight, Check, FileUp, Images, X } from 'lucide-react';
 import { LanguageContext } from '../translations/language';
 import { Action, crmOrigin, Photo, useWords, useGallerySwipe } from './presentation';
-import { WebsitePrice, websitePrice } from './WebsitePrice';
+import { WebsitePrice, websiteOffer, websitePrice } from './WebsitePrice';
 
 function Gallery() {
   const t = useWords();
@@ -84,7 +84,7 @@ function Gallery() {
         </div>
       </div>
       <div className="sv-intro">
-        <p>{t('One page. Designed around you.', '一页网站，为您量身打造。', '一頁網站，為您度身打造。')}</p>
+        <p>{t(...websiteOffer)}</p>
         <WebsitePrice />
         <Action href="#brief" light={slide === 2}>{t('Start your brief', '填写需求', '填寫需求')}</Action>
       </div>

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { access } from 'node:fs/promises';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { createElement } from 'react';
@@ -28,7 +29,7 @@ test('industry menus, pages and interactive module previews share localized name
       }
       for (const { slug, name, cn, hk, description } of INDUSTRIES) {
         const title = [name, cn, hk][index];
-        const { scenes, intro, initial = 0 } = INDUSTRY_CONTENT[slug];
+        const { image, scenes, intro, initial = 0 } = INDUSTRY_CONTENT[slug];
         for (const menu of menus) {
           assert.ok(menu.includes(`href="/industries/${slug}/"`));
           assert.ok(menu.includes(`<strong>${title}</strong><small>${description[index]}</small>`));
@@ -39,6 +40,10 @@ test('industry menus, pages and interactive module previews share localized name
         assert.ok(page.includes(intro[index]));
         assert.ok(page.includes(`aria-labelledby="industry-scene-${initial}"`));
         assert.ok(page.includes(scenes[initial].description[index]));
+        const closing = page.split('<section class="industry-closing">')[1].split('</section>')[0];
+        const workspace = `/industries/previews/${slug}.${LANGUAGE_TAGS[language]}.png`;
+        assert.deepEqual([...closing.matchAll(/<img src="([^"]+)"/g)].map(match => match[1]), [workspace, image]);
+        await access(new URL(`../public${workspace}`, import.meta.url));
         const headings = new Set();
         for (const [selected, scene] of scenes.entries()) {
           const preview = render(createElement(industryPreviews[slug], { scenes, selected, onSelect() {} }));

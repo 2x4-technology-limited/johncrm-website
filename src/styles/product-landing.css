@@ -109,7 +109,7 @@ html:has(.landing-site, .legal-site) {
 .landing-site #pricing .billing-toggle { border: 0; background: #eae9e4; box-shadow: none; }
 .billing-toggle { flex: none; }
 .pricing-grid { gap: 16px; }
-.landing-site :is(.pricing-card, .pricing-website) {
+.landing-site :is(.pricing-card, .pricing-website, .industry-closing) {
   min-width: 0; border-radius: 22px; background: #fffefa; color: #102a32;
 }
 .landing-site .pricing-card {
@@ -143,32 +143,32 @@ html:has(.landing-site, .legal-site) {
 @media (prefers-reduced-motion: reduce) {
   .billing-toggle *, .billing-toggle::before { transition: none; }
 }
-.pricing-website {
+.pricing-website, .industry-closing {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center; gap: clamp(20px, 3vw, 48px);
   padding: 26px clamp(24px, 2.5vw, 36px);
 }
-/* Two miniature browser windows use the same imagery as the design gallery. */
-.website-samples { position: relative; width: clamp(96px, 12vw, 164px); aspect-ratio: 1.75; }
-.website-samples span {
+/* Overlapping previews for the website gallery and industry workspaces. */
+.browser-previews { position: relative; width: clamp(96px, 12vw, 164px); aspect-ratio: 1.75; }
+.browser-previews span {
   position: absolute; width: 71%; height: 88%; padding: 0 2px 2px;
   border-radius: 8px; background: #fff; box-shadow: 0 3px 12px #102a3226;
 }
-.website-samples span::before {
+.browser-previews span::before {
   content: ""; display: block; width: 3px; height: 3px; margin: 4px 5px;
   background: #afbfbd; border-radius: 50%; box-shadow: 5px 0 #afbfbd, 10px 0 #afbfbd;
 }
-.website-samples img { width: 100%; height: calc(100% - 11px); object-fit: cover; border-radius: 0 0 6px 6px; }
-.website-samples span:first-child { left: 0; top: 0; transform: rotate(-7deg); }
-.website-samples span:last-child { right: 0; bottom: 0; transform: rotate(5deg); }
-.pricing-website h3, .website-price strong {
+.browser-previews img { width: 100%; height: calc(100% - 11px); object-fit: cover; border-radius: 0 0 6px 6px; }
+.browser-previews span:first-child { left: 0; top: 0; transform: rotate(-7deg); }
+.browser-previews span:last-child { right: 0; bottom: 0; transform: rotate(5deg); }
+.pricing-website h3, .website-price strong, .industry-closing h2, .industry-integrations {
   display: block;
   font-size: clamp(19px, 1.65vw, 25px);
   letter-spacing: -.035em;
   line-height: 1.3;
   font-weight: 500;
 }
-.website-price small, .pricing-website p {
+.website-price small, .pricing-website p, .industry-closing small {
   display: block;
   margin-top: 4px;
   color: var(--landing-muted);
@@ -176,18 +176,18 @@ html:has(.landing-site, .legal-site) {
   line-height: 1.5;
 }
 @media (min-width: 768px) and (max-width: 880px) {
-  .pricing-website { gap: 16px; padding: 22px 18px; }
+  .pricing-website, .industry-closing { gap: 16px; padding: 22px 18px; }
 }
 @media (max-width: 767px) {
-  .pricing-website {
+  .pricing-website, .industry-closing {
     grid-template-columns: 1fr auto; gap: 18px 12px; padding: 22px 20px 20px;
   }
-  .website-samples { grid-column: 2; grid-row: 1 / 3; width: clamp(80px, 24vw, 132px); }
-  .pricing-website .site-action { grid-column: 1 / -1; width: 100%; }
+  .browser-previews { grid-column: 2; grid-row: 1 / 3; width: clamp(80px, 24vw, 132px); }
+  :is(.pricing-website, .industry-closing) .site-action { grid-column: 1 / -1; width: 100%; }
 }
 @media (max-width: 369px) {
-  .pricing-website { grid-template-columns: 1fr; text-align: center; }
-  .website-samples { grid-area: auto; width: 120px; justify-self: center; }
+  .pricing-website, .industry-closing { grid-template-columns: 1fr; text-align: center; }
+  .browser-previews { grid-area: auto; width: 120px; justify-self: center; }
 }
 
 /* Full, softly outlined fields make the contact form feel part of the product. */
