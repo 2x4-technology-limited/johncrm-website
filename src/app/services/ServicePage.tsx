@@ -9,6 +9,7 @@ import { SERVICES, languages, serviceTitle, type ServiceSlug } from './catalog';
 import outlines from './service-outlines.json';
 import { Action, Photo, crmOrigin, useScenes, useWords, useGallerySwipe } from './presentation';
 import { Website } from './Website';
+import { selfServePrices } from './prices';
 import { ServiceStories } from './ServiceStories';
 import '../../styles/services.css';
 
@@ -261,7 +262,7 @@ export function Stays({ initialInterval = 'month' }: { initialInterval?: Billing
           <h2>{t('Hosting plans', '房东方案', '房東方案')}</h2>
           <BillingToggle interval={interval} onChange={setInterval} />
         </div>
-        {([['Plus', 79, 790], ['Pro', 479, 4788]] as const).map(([plan, monthly, yearly], i) => {
+        {([['Plus', selfServePrices.plus], ['Pro', selfServePrices.pro]] as const).map(([plan, { monthly, annual: yearly }], i) => {
           const rate = annual ? yearly / 12 : monthly;
           const total = 'USD ' + yearly.toLocaleString('en-US');
           return <article key={plan}>

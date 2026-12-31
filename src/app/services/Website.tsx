@@ -281,11 +281,16 @@ export function Website() {
               </p>
               <small>
                 {t(
-                  '5,000 AI credits in total · Up to 5 seats · 2 GB',
-                  '共 5,000 AI 点数 · 最多 5 个席位 · 2 GB',
-                  '共 5,000 AI 點數 · 最多 5 個席位 · 2 GB',
+                  '5,000 AI credits · Up to 5 seats · 2 GB',
+                  '5,000 AI 点数 · 最多 5 个席位 · 2 GB',
+                  '5,000 AI 點數 · 最多 5 個席位 · 2 GB',
                 )}
               </small>
+              <small>{t(
+                'Using a referral? Open the invitation in this browser before registering for 2,500 extra AI credits, 7,500 in total.',
+                '有推荐链接？注册前请在此浏览器打开邀请，额外获赠 2,500 个 AI 点数，共 7,500 个。',
+                '有推薦連結？登記前請在此瀏覽器開啟邀請，額外獲贈 2,500 個 AI 點數，共 7,500 個。',
+              )}</small>
             </>
           )}
         </div>

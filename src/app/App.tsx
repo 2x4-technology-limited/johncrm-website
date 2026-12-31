@@ -43,6 +43,7 @@ import ProductMenu, { PRODUCTS, type ProductSlug } from './components/ProductMen
 import ProductPage from './components/ProductPage';
 import { SERVICES, wording } from './services/catalog';
 import { crmOrigin } from './services/presentation';
+import { selfServePrices } from './services/prices';
 import { WebsitePrice, websiteOffer } from './services/WebsitePrice';
 import BrowserPreviews from './components/BrowserPreviews';
 import IndustriesMenu from './components/IndustriesMenu';
@@ -244,9 +245,7 @@ const CURRENCY_PRICING: Record<
   USD: {
     symbol: '$',
     prices: {
-      starter: { monthly: 59, annual: 590, annualMonthly: 49.17 },
-      plus: { monthly: 79, annual: 790, annualMonthly: 65.83 },
-      pro: { monthly: 479, annual: 4788, annualMonthly: 399 },
+      ...selfServePrices,
       enterprise: { custom: true },
     },
   },
@@ -1987,6 +1986,16 @@ export function Pricing({ currency, language, initialInterval = 'month' }: {
               {t('View designs', '查看设计', '查看設計')} <ArrowRight aria-hidden="true" />
             </a>
           </aside>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center">
+            <p>{t(
+              'Give 14 free days of Plus and earn US$100 in bill credit for every three qualifying businesses.',
+              '送出 14 天 Plus 免费试用。每成功推荐三家企业，即可抵扣 100 美元账单。',
+              '送出 14 日 Plus 免費試用。每成功推薦三間商戶，即可獲享 100 美元賬單回贈。',
+            )}</p>
+            <a className="site-action site-action--text" href="/referral-program/">
+              {t('Refer John', '推荐 John', '推薦 John')} <ArrowRight aria-hidden="true" />
+            </a>
+          </div>
         </div>
       </div>
     </section>
@@ -2363,6 +2372,12 @@ function Footer({ language = 'EN' }: { language?: LanguageCode }) {
       <div className="mx-auto flex max-w-[85rem] flex-col items-start justify-between gap-8 px-6 py-14 md:flex-row md:items-center lg:px-10">
         <img src={johnCrmLogo} alt="JOHN CRM" className="h-5 w-auto" />
         <nav className="flex flex-wrap gap-x-8 gap-y-3">
+          <a
+            href="/referral-program/"
+            className="font-mono text-[9px] tracking-[0.25em] uppercase text-black/60 transition-colors hover:text-black"
+          >
+            {wording(language)('Refer John', '推荐 John', '推薦 John')}
+          </a>
           {links.map((l, i) => (
             <a
               key={l.label}
@@ -2940,6 +2955,10 @@ function DocumentationPage({ path }: { path: string }) {
 // The build uses the same route and shell as the browser.
 export function getBlurPageLoader(pathname: string) {
   const path = pathname.replace(/\/+$/, '').replace(/\/index\.html$/, '');
+  if (path === '/referral-program') return async () => {
+    const { default: Referrals } = await import('./services/Referrals');
+    return <DocumentationShell><Referrals /></DocumentationShell>;
+  };
   const service = SERVICES.find(({ slug }) => path === `/services/${slug}`);
   if (service) return async () => {
     const { default: ServicePage } = await import('./services/ServicePage');

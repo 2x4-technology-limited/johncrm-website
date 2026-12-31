@@ -113,6 +113,9 @@ try {
   for (const { slug, names, description } of SERVICES) {
     await writeBlurPage(`services/${slug}`, serviceTitle(names[0]), description, 'src/app/services/ServicePage.tsx');
   }
+  await writeBlurPage('referral-program', 'Refer John · JOHN CRM',
+    'Give a business 14 free days of JOHN CRM Plus. Earn US$100 in bill credits for every three qualifying referrals or earn commission as an independent partner.',
+    'src/app/services/Referrals.tsx');
   const docsDirectory = resolve(distDirectory, 'docs');
   await mkdir(docsDirectory, { recursive: true });
   await copyFile(resolve(projectRoot, 'src/assets/johncrm.svg'), resolve(docsDirectory, 'johncrm.svg'));

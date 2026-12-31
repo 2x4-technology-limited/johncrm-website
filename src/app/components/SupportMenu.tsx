@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { ArrowUpRight, BookOpen, ChevronDown, MessageCircle } from 'lucide-react';
+import { ArrowUpRight, BookOpen, ChevronDown, Gift, MessageCircle } from 'lucide-react';
+import { wording } from '../services/catalog';
 import '../../styles/industries-menu.css';
 
 const SUPPORT_COPY = {
@@ -20,10 +21,13 @@ export default function SupportMenu({ language, home = false, mobile = false, on
   const closeTimer = useRef<ReturnType<typeof setTimeout>>();
   const id = useId();
   const copy = SUPPORT_COPY[language];
+  const t = wording(language);
   const cancelClose = () => clearTimeout(closeTimer.current);
   const close = () => { cancelClose(); setOpen(false); };
   const links = [
     { href: '/docs', label: copy.docs, description: copy.docsHint, icon: BookOpen },
+    { href: '/referral-program/', label: t('Refer John', '推荐 John', '推薦 John'),
+      description: t('Give 14 free days and earn rewards.', '送出 14 天免费试用并赚取奖励。', '送出 14 日免費試用並賺取獎賞。'), icon: Gift },
     { href: home ? '#contact' : '/#contact', label: copy.contact, description: copy.contactHint, icon: MessageCircle },
   ];
 
@@ -63,7 +67,7 @@ export default function SupportMenu({ language, home = false, mobile = false, on
     <div className="industries-menu__bridge">
       <div id={id} className="industries-menu__panel" hidden={!open}>
         {links.map(({ href, label, description, icon: Icon }) => <a key={href} href={href}
-          aria-current={href === '/docs' && typeof window !== 'undefined' && /^\/docs(?:\/|$)/.test(window.location.pathname) ? 'true' : undefined}
+          aria-current={href.startsWith('/') && typeof window !== 'undefined' && (window.location.pathname + '/').startsWith(href.replace(/\/?$/, '/')) ? 'page' : undefined}
           onClick={() => { close(); onNavigate?.(); }}>
           <Icon size={22} strokeWidth={1.5} aria-hidden="true" />
           <span><strong>{label}</strong><small>{description}</small></span>

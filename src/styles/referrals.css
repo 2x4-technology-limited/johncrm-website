@@ -1,0 +1,163 @@
+/* Share the service page's photographic opening, font files and body scale. */
+.rf {
+  --rf-pad: clamp(78px, 8.5vw, 164px);
+  --rf-inset: max(6.5vw, (100vw - 1440px) / 2);
+}
+.rf .rf-hero h1:not(.sr-only), .rf .sv-glass span { font-size: 16.52vw; }
+.rf .sv-glass { clip-path: ellipse(29vw 23vw at 50% 47%); }
+.rf .sv-glass span { color: #ffe2a4; }
+.rf .rf-hero::before {
+  background: linear-gradient(90deg, #031c21a1, transparent 68%),
+              linear-gradient(0deg, #051e2380, transparent 47%, #021e2433);
+}
+.rf .sv-intro {
+  width: min(43vw, 490px);
+  animation: none;
+}
+.rf .sv-intro p { max-width: 26em; }
+.rf .sv-bubbles { width: min(35vw, 375px); }
+.rf .sv-bubbles span + span { max-width: 21em; }
+.rf-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 24px; }
+.rf-actions a + a { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; padding-block: 10px; font-size: 14px; }
+.rf-actions a + a:hover { text-decoration: underline; text-underline-offset: .25em; }
+.rf :is(.rf-how, .rf-workspace, .rf-partners, .rf-estimate, .rf-faq) {
+  padding: var(--rf-pad) var(--rf-inset);
+}
+.rf :is(.rf-workspace, .rf-partners, .rf-estimate, .rf-faq) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9vw;
+  align-items: center;
+}
+.rf ol { list-style: none; margin: 0; padding: 0; }
+.rf :is(.rf-how, .rf-workspace, .rf-partners, .rf-estimate, .rf-faq) p,
+.rf small { color: var(--landing-muted); max-width: 35em; }
+.rf small { font-size: 13px; line-height: 1.65; }
+.rf h3, .rf summary { font-size: 18px; font-weight: 500; letter-spacing: -.025em; line-height: 1.4; }
+.rf-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 1.35rem; }
+.rf-copy > .sv-action { margin-top: 10px; }
+.rf-copy > div:first-child { font-size: 14px; font-weight: 500; }
+.rf-how ol, .rf-milestones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rf-how ol { gap: 6vw; margin-top: clamp(32px, 5vw, 88px); }
+.rf-how li { transform: translateY(calc((1 - var(--enter)) * 4vw)); }
+.rf-how li span { color: #236574; font-size: 14px; font-variant-numeric: tabular-nums; }
+.rf-how h3 { margin-block: .75rem; }
+.rf .rf-workspace { padding-top: 0; padding-left: var(--gutter); gap: 7vw; }
+.rf-workspace figure { overflow: hidden; height: clamp(530px, 49vw, 880px); }
+.rf-workspace figure img { transform: scale(calc(1.12 - var(--enter) * .12 + var(--exit) * .07)); }
+.rf .rf-milestones { width: 100%; font-size: 14px; padding-block: .65rem; color: #3f5f63; }
+.rf-milestones strong {
+  display: block;
+  font: 450 clamp(24px, 2.7vw, 46px)/1.25 ServiceInter, Inter, sans-serif;
+  letter-spacing: -.06em;
+  color: var(--ink);
+  margin-top: .35rem;
+}
+.rf-partners { background: var(--ink); color: var(--paper); }
+.rf .rf-partners p { color: #d3e2e0; }
+.rf-partners .rf-copy + .rf-copy { gap: .7rem; }
+.rf-partners .rf-copy + .rf-copy h3:not(:first-child) { margin-top: 1.6rem; }
+.rf .rf-estimate { gap: 7vw; background: #e9efeb; }
+.rf-controls { display: flex; flex-wrap: wrap; gap: 12px; margin-top: .5rem; }
+.rf-controls .site-toggle { border: 0; background: #ffffffa6; }
+.rf-controls .site-toggle button { padding: 9px 14px; }
+.rf-estimate label { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+.rf-estimate label strong { font-size: 22px; font-weight: 500; }
+.rf-estimate input {
+  width: 100%; height: 40px; margin-block: -18px -8px;
+  appearance: none; cursor: pointer; accent-color: var(--ink);
+  background: linear-gradient(90deg, var(--ink) var(--progress), #c3d4d0 var(--progress)) center / 100% 4px no-repeat;
+}
+.rf-estimate input::-webkit-slider-thumb {
+  appearance: none; width: 22px; height: 22px; background: var(--ink); border: 3px solid #fff; border-radius: 50%;
+}
+.rf-estimate input::-moz-range-thumb {
+  width: 17px; height: 17px; background: var(--ink); border: 3px solid #fff; border-radius: 50%;
+}
+.rf-estimate input:focus-visible { outline: 3px solid #3197be; outline-offset: 3px; }
+.rf-result output {
+  display: block;
+  margin-top: 7px;
+  font: 500 clamp(42px, 5.1vw, 92px)/1.2 ServiceInter, Inter, sans-serif;
+  letter-spacing: -.065em;
+}
+.rf-result ol {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .7vw;
+  margin: 44px 0 24px; text-align: center; font-size: clamp(11px, 1vw, 14px);
+}
+.rf-result li > div { height: clamp(105px, 10vw, 158px); position: relative; margin-bottom: 8px; }
+.rf-result li > div::before {
+  content: ''; position: absolute; inset: 0; margin-top: auto;
+  height: max(3px, calc(100% * var(--share))); border-radius: 7px 7px 2px 2px;
+  background: #116672;
+}
+.rf-result li span { position: absolute; inset-inline: -5px; bottom: calc(100% * var(--share) + 3px); white-space: nowrap; }
+.rf .rf-faq { align-items: start; gap: 7vw; grid-template-columns: .82fr 1.18fr; }
+.rf-faq details { padding-bottom: 6px; }
+.rf-faq summary {
+  display: flex; gap: 20px; justify-content: space-between; align-items: center; padding-block: 15px;
+  list-style: none;
+}
+.rf-faq summary::-webkit-details-marker { display: none; }
+.rf-faq summary:hover { color: #216d89; }
+.rf-faq summary svg { flex-shrink: 0; }
+.rf-faq details[open] svg { transform: rotate(45deg); }
+.rf-faq p { padding: 0 2rem 1.4rem 0; }
+.rf-faq a { margin-bottom: 1.4rem; }
+.rf-close { overflow: hidden; padding: var(--rf-pad) var(--rf-inset); color: var(--paper); background: var(--ink); }
+.rf-close img { position: absolute; inset: 0; z-index: -2; transform: scale(calc(1.15 - var(--enter) * .15)); }
+.rf-close::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #031919dd, #05272c00 96%); }
+.rf-close .rf-copy { gap: 2rem; }
+
+@media (max-width: 1020px) {
+  .rf { --rf-inset: var(--gutter); }
+  .rf :is(.rf-workspace, .rf-partners, .rf-faq, .rf-estimate) { gap: 5vw; }
+  .rf .sv-intro { width: 49vw; }
+  .rf .sv-bubbles { width: 39vw; }
+  .rf-actions { column-gap: 16px; }
+  .rf-controls .site-toggle { width: 100%; }
+}
+@media (max-width: 767px) {
+  .rf { --rf-pad: 64px; }
+  .rf .rf-hero h1:not(.sr-only) {
+    font-size: min(27.5vw, 128px, 18svh); max-width: 5em; line-height: .88;
+  }
+  .rf .rf-hero { min-height: 640px; }
+  .rf .rf-hero::before { background: linear-gradient(180deg, #051d234d, transparent 34%, #021d23cf 80%); }
+  .rf .sv-intro { width: calc(100% - 2 * var(--gutter)); bottom: 6%; gap: 14px; }
+  .rf .sv-bubbles { bottom: 36%; width: min(86vw, 355px); font-size: 13px; gap: 8px; }
+  .rf .sv-bubbles span + span { max-width: 19.5em; }
+  .rf :is(.rf-workspace, .rf-partners, .rf-estimate, .rf-faq), .rf-how ol { grid-template-columns: minmax(0,1fr); gap: 42px; }
+  .rf-how ol { gap: 28px; }
+  .rf-how li { display: grid; grid-template-columns: auto 1fr; gap: 7px 20px; }
+  .rf-how h3 { margin: 0; }
+  .rf-how li p { grid-column: 2; }
+  .rf .rf-workspace { padding-left: var(--gutter); }
+  .rf-workspace figure { height: clamp(305px, 89vw, 490px); }
+  .rf-workspace figure img { object-position: 50% 30%; }
+  .rf-copy { gap: 1rem; }
+  .rf-milestones strong { font-size: clamp(24px, 6.7vw, 35px); }
+  .rf-controls { width: 100%; }
+  .rf-result output { font-size: clamp(44px, 11vw, 65px); }
+  .rf-result ol { font-size: clamp(10px, 2.8vw, 14px); gap: 1.5vw; }
+  .rf .rf-faq { gap: 18px; }
+  .rf-close::before { background: #02181ba8; }
+}
+@media (max-width: 380px) {
+  .rf .sv-bubbles { bottom: 40%; }
+  .rf-actions { gap: 6px 12px; }
+  .rf-actions a + a { font-size: 12px; }
+  .rf-actions .site-action { padding-inline: 14px; }
+}
+@media (max-width: 767px) and (max-height: 714px) {
+  .rf .rf-hero { height: max(486px, calc(100svh - var(--header))); min-height: 0; }
+  .rf .rf-hero h1:not(.sr-only) { font-size: min(26.5vw, 14svh); top: 5%; }
+  .rf .sv-bubbles { bottom: 39%; font-size: 12px; }
+  .rf .sv-intro { bottom: 5%; gap: 10px; }
+  .rf .sv-intro p { font-size: 15px; line-height: 1.55; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rf-result li > div::before { transition: height .42s var(--ease); }
+  .rf-result li span { transition: bottom .42s var(--ease); }
+  .rf-faq summary svg { transition: transform .25s var(--ease); }
+}
