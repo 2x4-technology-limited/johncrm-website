@@ -6,7 +6,7 @@ import '../../styles/product-menu.css';
 const DOORMAN = {
   href: 'https://doorman.johncrm.com/',
   icon: Clock3,
-  names: ['Doorman', 'Doorman', 'Doorman'],
+  names: ['JOHN Doorman', 'JOHN Doorman', 'JOHN Doorman'],
   taglines: ['Attendance and payroll', '考勤和薪资', '出勤及薪酬'],
 } as const;
 
