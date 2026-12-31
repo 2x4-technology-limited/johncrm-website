@@ -1,7 +1,19 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Bot, Cable, ChevronDown, MessageCircle, Zap } from 'lucide-react';
+import { Bot, Cable, ChevronDown, Clock3, MessageCircle, Zap } from 'lucide-react';
 import { SERVICES, languages, wording } from '../services/catalog';
 import '../../styles/product-menu.css';
+
+const DOORMAN = {
+  href: 'https://doorman.johncrm.com/',
+  icon: Clock3,
+  names: ['Doorman', 'Doorman', 'Doorman'],
+  taglines: ['Attendance and payroll', '考勤和薪资', '出勤及薪酬'],
+} as const;
+
+const SERVICE_LINKS = SERVICES.flatMap((service) => {
+  const link = { ...service, href: `/services/${service.slug}/` };
+  return service.slug === 'john-crm' ? [link, DOORMAN] : [link];
+});
 
 export const PRODUCTS = [
   { slug: 'john-ai', name: 'JOHN AI', icon: Bot },
@@ -113,8 +125,8 @@ export default function ProductMenu({
         >
           <div className="product-menu__products">
             <p className="product-menu__heading">{label}</p>
-            {SERVICES.map(({ slug, names, icon: Icon, taglines }) => (
-              <a key={slug} href={`/services/${slug}/`}>
+            {SERVICE_LINKS.map(({ href, names, icon: Icon, taglines }) => (
+              <a key={href} href={href}>
                 <Icon size={20} strokeWidth={1.6} aria-hidden="true" />
                 <span>
                   <strong>{names[languages[language]]}</strong>
