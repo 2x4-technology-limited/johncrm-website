@@ -177,17 +177,6 @@
   transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Landing headers are taller than the base 4rem bar; keep the backdrop in sync. */
-.landing-site .site-header .mobile-nav-backdrop {
-  top: 88px;
-}
-
-@media (max-width: 767px) {
-  .landing-site .site-header .mobile-nav-backdrop {
-    top: 72px;
-  }
-}
-
 .mobile-nav-item {
   display: block;
   opacity: 0;
@@ -207,19 +196,6 @@
 }
 
 .mobile-nav-languages button { padding-inline: 8px; }
-
-/* Keep the existing desktop controls comfortable on narrow tablets. */
-@media (min-width: 768px) and (max-width: 1023px) {
-  .site-header nav,
-  .site-header nav + div {
-    gap: 12px;
-  }
-
-  .site-header nav a,
-  .site-header nav + div a:not(.site-action) {
-    letter-spacing: 0.12em;
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .site-header {

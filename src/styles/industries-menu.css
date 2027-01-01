@@ -34,20 +34,6 @@
 .landing-site .site-header .industries-menu--mobile:not(.support-menu) .industries-menu__panel a { padding-block: 9px; }
 .industries-menu:not(.support-menu) .industries-menu__panel small { color: #53676c; }
 @keyframes industries-menu-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-/* Keep both dropdowns and the sales action comfortable on small laptops. */
-@media (min-width: 768px) and (max-width: 1050px) {
-  .landing-site .site-header nav { gap: 20px; }
-  .landing-site .site-header nav + div { gap: 14px; }
-  .landing-site .site-header > div { padding-inline: 24px; }
-  .landing-site .site-header nav + div .site-action { padding-inline: 14px; }
-}
-@media (min-width: 768px) and (max-width: 899px) {
-  .landing-site .site-header > div:first-child > .md\:flex { display: none; }
-  .landing-site .site-header > div:first-child > button.md\:hidden { display: block; padding: 10px; }
-  .landing-site .site-header #mobile-navigation { display: block; top: 88px; height: calc(100dvh - 88px); background: #f7f5f0; }
-  .landing-site .site-header #mobile-navigation-backdrop { display: block; top: 88px; }
-  .landing-site .site-header[data-menu-open='true'] { --story-dark: 0; }
-}
 @media (prefers-reduced-motion: reduce) {
   .industries-menu__panel { animation: none; }
   .industries-menu__trigger svg, .industries-menu__arrow { transition: none; }

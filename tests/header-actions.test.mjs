@@ -4,6 +4,7 @@ import test from 'node:test';
 
 const appSource = await readFile(new URL('../src/app/App.tsx', import.meta.url), 'utf8');
 const themeSource = await readFile(new URL('../src/styles/theme.css', import.meta.url), 'utf8');
+const headerStyles = await readFile(new URL('../src/styles/product-landing.css', import.meta.url), 'utf8');
 const navSource = appSource.slice(
   appSource.indexOf('function Nav('),
   appSource.indexOf('/* ----------------------------- hero + dashboard'),
@@ -19,29 +20,23 @@ test('header offers one contact sales action per layout and external login', () 
   assert.equal((navSource.match(/\{copy\.actions\.contactSales\}/g) ?? []).length, 2);
 });
 
-test('desktop header places login before the far-right contact sales button', () => {
+test('desktop header places the language selector between login and the far-right sales action', () => {
   const desktopActions = navSource.slice(
-    navSource.indexOf('<div className="hidden items-center gap-6 md:flex">'),
+    navSource.indexOf('</nav>'),
     navSource.indexOf('<button'),
   );
 
   assert.match(
     desktopActions,
-    /href="https:\/\/app\.johncrm\.com\/"[\s\S]*?>\s*\{copy\.actions\.login\}[\s\S]*?<\/a>\s*<a\s+href=\{productPage \? '\/#contact' : '#contact'\}\s+className="site-action"\s*>\s*\{copy\.actions\.contactSales\}/,
+    /href="https:\/\/app\.johncrm\.com\/"[\s\S]*?\{copy\.actions\.login\}[\s\S]*?<HeaderSelector\s+id="language"[\s\S]*?href=\{productPage \? '\/#contact' : '#contact'\}\s+className="site-action"\s*>\s*\{copy\.actions\.contactSales\}/,
   );
 });
 
-test('desktop navigation and login retain their label size alongside the shared contact action', () => {
-  const desktopHeader = navSource.slice(
-    navSource.indexOf('<nav className="hidden items-center gap-10 md:flex">'),
-    navSource.indexOf('<button'),
-  );
-
-  const desktopLabelClasses = desktopHeader.match(/className="([^"]*)"/g) ?? [];
-  assert.ok(
-    desktopLabelClasses.filter((className) => className.includes('text-[11px]')).length >= 2,
-    'expected navigation and login to use 11px labels',
-  );
+test('the desktop header centers navigation and scales its labels with Doorman', () => {
+  const bar = headerStyles.match(/\.site-header__bar\s*\{([^}]+)\}/)?.[1] ?? '';
+  assert.match(bar, /grid-template-columns:\s*1fr auto 1fr/);
+  assert.match(bar, /clamp\(14px,\s*1\.1vw,\s*17px\)/);
+  assert.doesNotMatch(navSource.slice(navSource.indexOf('<nav'), navSource.indexOf('<button')), /text-\[\d+px\]/);
 });
 
 test('uses Inter for the shared utility-label font instead of JetBrains Mono', () => {

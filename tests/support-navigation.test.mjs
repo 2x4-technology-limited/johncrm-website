@@ -43,7 +43,7 @@ test('Support shares localized destinations and accordion semantics across deskt
 test('both navigation layouts place Support between Industries and Pricing and docs use the shared shell', async () => {
   const source = await readFile(new URL('../src/app/App.tsx', import.meta.url), 'utf8');
   const nav = source.slice(source.indexOf('function Nav('), source.indexOf('/* ----------------------------- hero + dashboard'));
-  const desktop = nav.slice(nav.indexOf('<nav className="hidden'), nav.indexOf('</nav>'));
+  const desktop = nav.slice(nav.indexOf('<nav'), nav.indexOf('</nav>'));
   const mobile = nav.slice(nav.indexOf('<div className="flex flex-col px-6 py-6">'));
   for (const layout of [desktop, mobile]) {
     assert.match(layout, /<ProductMenu[\s\S]+<IndustriesMenu[\s\S]+<SupportMenu[\s\S]+NAV_LINKS\.filter/);

@@ -976,6 +976,8 @@ function HeaderSelector<Code extends string>({
   }, [open]);
 
   const openMenu = (initialIndex?: number) => {
+    // WebKit leaves focus on the page after a click. Keep Escape and arrow keys on the trigger.
+    triggerRef.current?.focus({ preventScroll: true });
     const selectedIndex = options.findIndex((option) => option.code === value);
     setActiveIndex(initialIndex ?? (selectedIndex === -1 ? 0 : selectedIndex));
     setOpen(true);
@@ -1144,7 +1146,7 @@ function Nav({
 
   useEffect(() => {
     if (!open) return;
-    const desktop = window.matchMedia('(min-width: 900px)');
+    const desktop = window.matchMedia('(width > 900px)');
     const onDesktop = () => {
       if (desktop.matches) { closeMenu(); setRendered(false); }
     };
@@ -1269,12 +1271,12 @@ function Nav({
       data-floating={scrolled && !rendered}
       data-menu-open={rendered}
     >
-      <div className="relative z-10 mx-auto flex h-full max-w-[85rem] items-center justify-between px-6 lg:px-10">
-        <a href={productPage ? '/#top' : '#top'} className="flex items-center" aria-label="JOHN CRM home">
+      <div className="site-header__bar relative z-10">
+        <a href={productPage ? '/#top' : '#top'} className="flex min-h-11 items-center justify-self-start" aria-label="JOHN CRM home">
           <img src={johnCrmLogo} alt="JOHN CRM" className="h-5 w-auto shrink-0" />
         </a>
 
-        <nav className="hidden items-center gap-10 md:flex">
+        <nav>
           <ProductMenu language={language} />
           <IndustriesMenu language={language} />
           <SupportMenu language={language} home={!productPage} />
@@ -1282,14 +1284,17 @@ function Nav({
             <a
               key={l.key}
               href={productPage ? `/${l.href}` : l.href}
-              className="font-mono text-[11px] tracking-[0.25em] uppercase text-black/45 transition-colors hover:text-black"
+              className="site-header__link transition-colors"
             >
               {copy.navigation[l.key]}
             </a>
           ))}
         </nav>
 
-        <div className="hidden items-center gap-6 md:flex">
+        <div className="site-header__actions">
+          <a href="https://app.johncrm.com/" className="site-header__link transition-colors">
+            {copy.actions.login}
+          </a>
           <HeaderSelector
             id="language"
             label={copy.selectors.language}
@@ -1298,12 +1303,6 @@ function Nav({
             value={language}
             onChange={onLanguageChange}
           />
-          <a
-            href="https://app.johncrm.com/"
-            className="font-mono text-[11px] tracking-[0.25em] uppercase text-black/60 transition-colors hover:text-black"
-          >
-            {copy.actions.login}
-          </a>
           <a
             href={productPage ? '/#contact' : '#contact'}
             className="site-action"
@@ -1314,7 +1313,7 @@ function Nav({
 
         <button
           ref={menuTriggerRef}
-          className="mobile-nav-toggle md:hidden"
+          className="mobile-nav-toggle"
           onClick={() => (open ? closeMenu() : openMenu())}
           aria-label={language === 'EN' ? open ? 'Close menu' : 'Open menu' : language === 'CN' ? open ? '关闭菜单' : '打开菜单' : open ? '關閉選單' : '開啟選單'}
           aria-expanded={open}
@@ -1332,7 +1331,7 @@ function Nav({
             aria-hidden="true"
             data-open={shown}
             onClick={closeMenu}
-            className="mobile-nav-backdrop fixed inset-x-0 bottom-0 top-16 z-0 bg-black/25 md:hidden"
+            className="mobile-nav-backdrop fixed inset-x-0 bottom-0 z-0 bg-black/25"
           />
           <div
             id="mobile-navigation"
@@ -1346,7 +1345,7 @@ function Nav({
             onPointerUp={onDrawerPointerEnd}
             onPointerCancel={onDrawerPointerCancel}
             onClickCapture={onDrawerClickCapture}
-            className="mobile-nav-drawer absolute right-0 top-16 z-10 h-[calc(100dvh-4rem)] w-[min(21rem,88vw)] overflow-y-auto overscroll-contain border-l border-black/8 bg-white md:hidden"
+            className="mobile-nav-drawer absolute right-0 z-10 w-[min(21rem,88vw)] overflow-y-auto overscroll-contain"
           >
             <div className="flex flex-col px-6 py-6">
               <SlidingToggle

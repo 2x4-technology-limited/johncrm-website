@@ -15,10 +15,13 @@ test('header exposes accessible language dropdowns without currency controls', a
   assert.match(source, /role="menuitemradio"/);
 });
 
-test('header centers native-language menus and supplies Chinese page copy', async () => {
+test('landing header anchors the language menu to its trigger and supplies Chinese page copy', async () => {
   const source = await readFile(new URL('../src/app/App.tsx', import.meta.url), 'utf8');
+  const styles = await readFile(new URL('../src/styles/product-landing.css', import.meta.url), 'utf8');
 
-  assert.match(source, /left-1\/2 -translate-x-1\/2/);
+  const menu = styles.match(/\.site-header__actions \.header-selector__menu\s*\{([^}]+)\}/)?.[1] ?? '';
+  assert.match(menu, /right:\s*-15px/);
+  assert.match(menu, /translate:\s*none/);
   assert.match(source, /永不休眠的/);
   assert.match(source, /document\.documentElement\.lang/);
 });

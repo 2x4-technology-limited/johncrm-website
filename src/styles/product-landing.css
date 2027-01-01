@@ -24,16 +24,24 @@ html:has(.landing-site, .legal-site) {
 .landing-main, .product-story { min-width: 0; }
 .product-story { display: block; scroll-margin-top: 0; }
 
-/* A borderless header shares the animation's light-to-dark background. */
+/* The local variable face supports the same intermediate weight as Doorman. */
+@font-face {
+  font-family: HeaderInter;
+  src: url('/services/inter-v20-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+.landing-site { --site-header-height: 88px; }
 .landing-site .site-header {
   --header-tone: calc(var(--story-dark, 0) * 100%);
   --header-paper: color-mix(in srgb, #f7f5f0, #102a32 var(--header-tone));
   --header-ink: color-mix(in srgb, #102128, #f7f5f0 var(--header-tone));
-  --header-muted: color-mix(in srgb, #62747b, #bed0d2 var(--header-tone));
+  --header-muted: color-mix(in srgb, #5b6e74, #d2e0e2 var(--header-tone));
   top: 0;
   max-width: none;
-  height: 88px;
-  padding-inline: 1.3%;
+  height: var(--site-header-height);
+  padding-inline: 4.42vw;
   border: 0;
   border-radius: 0;
   background: var(--header-paper);
@@ -41,10 +49,9 @@ html:has(.landing-site, .legal-site) {
   box-shadow: none;
   transition: none;
 }
-.landing-site .site-header > div { max-width: none; }
 .landing-site .site-header[data-floating='true'] {
   top: 0;
-  height: 88px;
+  height: var(--site-header-height);
   border: 0;
   border-radius: 0;
   background: color-mix(in srgb, var(--header-paper) 94%, transparent);
@@ -56,14 +63,31 @@ html:has(.landing-site, .legal-site) {
 .landing-details .font-mono,
 .landing-site > footer .font-mono,
 .legal-site > footer .font-mono { font-family: inherit; letter-spacing: 0; text-transform: none; }
-.landing-site .site-header nav a,
-.landing-site .site-header nav + div > a:not(.site-action) { font-size: 14px; letter-spacing: 0; text-transform: none; }
-.landing-site .site-header nav a,
-.landing-site .site-header a[href='https://app.johncrm.com/'],
-.landing-site .site-header button[aria-haspopup='menu'] { color: var(--header-muted); }
-.landing-site .site-header nav a:hover,
-.landing-site .site-header a[href='https://app.johncrm.com/']:hover,
-.landing-site .site-header button[aria-haspopup='menu']:hover { color: var(--header-ink); }
+
+/* Keep the navigation centered even when the two ends have different widths. */
+.site-header__bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  column-gap: 20px;
+  height: 100%;
+  font: 450 clamp(14px, 1.1vw, 17px)/normal HeaderInter, Inter, sans-serif;
+}
+.site-header__bar nav, .site-header__actions { display: flex; align-items: center; }
+.site-header__bar nav { gap: clamp(28px, 3.14vw, 60px); }
+.site-header__actions { justify-self: end; gap: clamp(22px, 2.54vw, 46px); }
+.site-header__actions .site-action { min-width: 141px; white-space: nowrap; }
+.landing-site .site-header__bar :is(.site-header__link, .product-menu__trigger, .industries-menu__trigger, .header-selector__trigger) {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0;
+  gap: .59em;
+  font: inherit;
+  color: var(--header-muted);
+}
+.landing-site .site-header__bar :is(.site-header__link, button[aria-expanded]):is(:hover, [aria-expanded='true']) { color: var(--header-ink); }
+.site-header__bar .lucide-chevron-down { width: .85em; height: .85em; stroke-width: 1.6; color: inherit; }
 .landing-site .site-header .site-action {
   --action-hover: color-mix(in srgb, #216d89, #fffefa var(--header-tone));
   background-color: color-mix(in srgb, #102a32, #dbeef1 var(--header-tone));
@@ -71,24 +95,21 @@ html:has(.landing-site, .legal-site) {
 }
 .landing-site .site-header img { height: 23px; filter: invert(var(--story-dark, 0)); }
 .landing-site .site-header button { border-radius: 8px; }
-.landing-site .site-header button[aria-haspopup='menu'] { padding: 9px 6px; }
-.landing-site .site-header .header-selector__trigger {
-  background: transparent;
-  color: var(--header-ink);
-}
-.landing-site .site-header .header-selector__trigger:is(:hover, [aria-expanded='true']) {
-  color: var(--header-ink);
-}
 .landing-site .site-header > div.absolute a:not(.site-action) { letter-spacing: 0; text-transform: none; font-size: 16px; }
-.landing-site .site-header [role='menu'] {
-  padding: 5px;
-  border: 1px solid var(--landing-line);
+.site-header__actions .header-selector__menu {
+  top: calc(100% + 6px);
+  left: auto;
+  right: -15px;
+  translate: none;
+  min-width: 184px;
+  gap: 6px;
+  padding: 10px;
   border-radius: 14px;
   background: #fffefa;
   color: var(--landing-ink);
   box-shadow: 0 12px 32px #10212812;
 }
-.landing-site .site-header [role='menu'] { border: 0; }
+.landing-site .site-header__actions .header-selector__option { min-height: 43px; font: 460 14px/normal HeaderInter, Inter, sans-serif; }
 .landing-site .site-header [role='menuitemradio'],
 .landing-site #contact [role='option'] { border-radius: 9px; }
 .landing-site .site-header [role='menuitemradio'].bg-black,
@@ -96,7 +117,45 @@ html:has(.landing-site, .legal-site) {
 .landing-site :is(a, button):focus-visible,
 .legal-site :is(a, button):focus-visible { outline: 2px solid #3b97b0; outline-offset: 4px; }
 
-.landing-details > section { scroll-margin-top: 88px; }
+.site-header__bar .mobile-nav-toggle { display: none; }
+.landing-site .site-header[data-menu-open='true'] { --story-dark: 0; background: var(--landing-paper); }
+.site-header .mobile-nav-backdrop, .site-header .mobile-nav-drawer { top: var(--site-header-height); }
+.site-header .mobile-nav-drawer { height: calc(100dvh - var(--site-header-height)); background: var(--landing-paper); }
+
+/* Close up the gaps before the extra navigation item can squeeze the logo. */
+@media (max-width: 1100px) {
+  .site-header__bar { column-gap: 12px; }
+  .site-header__bar nav { gap: clamp(14px, 12vw - 96px, 3.14vw); }
+}
+@media (width > 900px) {
+  .site-header .mobile-nav-backdrop, .site-header .mobile-nav-drawer { display: none; }
+}
+@media (max-width: 900px) {
+  .site-header__bar { grid-template-columns: 1fr auto; }
+  .site-header__bar nav, .site-header__actions { display: none; }
+  .site-header__bar .mobile-nav-toggle {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -12px;
+  }
+}
+@media (max-width: 767px) {
+  .landing-site { --site-header-height: 72px; }
+  .landing-site .site-header img { height: 20px; }
+}
+/* Only the homepage tour uses a viewport-relative bar. Inner pages reserve a fixed offset. */
+@media (orientation: portrait) {
+  .landing-site .site-header { padding-inline: 5.9vw; }
+  .landing-site:has(> .landing-main) { --site-header-height: clamp(61px, 8.56dvh, 88px); }
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  .landing-site:has(> .landing-main) { --site-header-height: clamp(42px, 14dvh, 62px); }
+  .landing-site .site-header img { height: 17px; }
+  .site-header__bar { font-size: 13px; }
+}
+.landing-details > section { scroll-margin-top: var(--site-header-height); }
 .landing-site #pricing, .landing-site #contact { padding-block: 104px; background: var(--landing-paper); border: 0; }
 .landing-site #contact { padding-top: 56px; }
 .landing-details .font-display { font-family: inherit; font-weight: 500; text-transform: none; letter-spacing: -.045em; }
@@ -295,15 +354,6 @@ html:has(.demo-slot-dialog[open]) { overflow: hidden; scrollbar-gutter: stable; 
   .landing-site .pricing-price .font-display { font-size: clamp(32px, 9.6vw, 42px); }
 }
 @media (max-width: 767px) {
-  .landing-details > section { scroll-margin-top: 72px; }
-  .landing-site .site-header,
-  .landing-site .site-header[data-floating='true'] { height: 72px; padding-inline: 0; }
-  .landing-site .site-header img { height: 20px; }
-  .landing-site .site-header[data-menu-open='true'] { --story-dark: 0; background: var(--landing-paper); }
-  .landing-site .site-header[data-menu-open='true'] > div.absolute { top: 72px; height: calc(100dvh - 72px); background: var(--landing-paper); border: 0; }
-  .landing-site .site-header [role='menu'] { z-index: 60; }
-  .landing-site .site-header button[aria-haspopup='menu'] { padding-block: 16px; }
-  .landing-site .site-header .mobile-nav-toggle { padding: 10px; margin-right: -10px; }
   .landing-site #pricing, .landing-site #contact { padding-block: 72px; }
   .landing-site #contact { padding-top: 16px; }
   .landing-site #pricing .pricing-heading-layout { gap: 12px; }
