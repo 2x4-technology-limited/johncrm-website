@@ -6,26 +6,36 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 
 const source = await readFile(new URL('../src/app/App.tsx', import.meta.url), 'utf8');
+const priceBook = await readFile(new URL('../src/lib/plan-prices.ts', import.meta.url), 'utf8');
 const styles = await readFile(new URL('../src/styles/product-landing.css', import.meta.url), 'utf8');
 
 test('price book uses monthly and annual subscription pricing with no setup fees', () => {
   assert.match(
-    source,
+    priceBook,
     /USD: \{[\s\S]*?starter: \{ monthly: 59, annual: 590, annualMonthly: 49\.17 \}[\s\S]*?plus: \{ monthly: 79, annual: 790, annualMonthly: 65\.83 \}[\s\S]*?pro: \{ monthly: 479, annual: 4788, annualMonthly: 399 \}[\s\S]*?enterprise: \{ custom: true \}/,
   );
-  assert.doesNotMatch(source, /setup:\s*\d+/);
+  assert.doesNotMatch(priceBook, /setup:\s*\d+/);
 });
 
 test('every supported currency prices Starter, Plus, Pro, and Custom Enterprise', () => {
   for (const currency of ['USD', 'CNY', 'HKD', 'EUR', 'AUD', 'CAD']) {
     assert.match(
-      source,
+      priceBook,
       new RegExp(
         `  ${currency}: \\{\\s*symbol: '[^']+',\\s*prices: \\{\\s*starter: \\{ monthly: \\d+, annual: \\d+, annualMonthly: [\\d.]+ \\},\\s*plus: \\{ monthly: \\d+, annual: \\d+, annualMonthly: [\\d.]+ \\},\\s*pro: \\{ monthly: \\d+, annual: \\d+, annualMonthly: [\\d.]+ \\},\\s*enterprise: \\{ custom: true \\},`,
       ),
       `${currency} should price all four plans`,
     );
   }
+});
+
+test('hosting plans read the shared price table in the currency that will be charged', async () => {
+  const service = await readFile(new URL('../src/app/services/ServicePage.tsx', import.meta.url), 'utf8');
+  for (const page of [source, service]) {
+    assert.match(page, /import \{[^}]*CURRENCY_PRICING[^}]*\} from '[./]+lib\/plan-prices'/);
+    assert.doesNotMatch(page, /annualMonthly:|4,?788/);
+  }
+  assert.match(service, /CHARGED_CURRENCIES\.includes\(visitorCurrency\) \? visitorCurrency : 'USD'/);
 });
 
 test('pricing and hosting plans share the billing toggle and keep their plan CTAs', async () => {
@@ -88,18 +98,26 @@ test('all six pricing links and four hosting links carry the selected plan and p
       { key: 'plus', month: '79', year: '790', annualRate: '65.83', credits: '10,000' },
       { key: 'pro', month: '479', year: '4,788', annualRate: '399', credits: '50,000' },
     ];
-    for (const [language, workspace, setup, billing] of [
-      ['EN', 'one workspace', 'finish setup for free', 'Workspace billing'],
-      ['CN', '一个工作区', '免费完成设置', '工作空间账单'],
-      ['HK', '一個工作區', '免費完成設定', '工作空間帳單'],
+    for (const [language, tag, workspace, setup, billing] of [
+      ['EN', 'en', 'one workspace', 'finish setup for free', 'Workspace billing'],
+      ['CN', 'zh-CN', '一个工作区', '免费完成设置', '工作空间账单'],
+      ['HK', 'zh-HK', '一個工作區', '免費完成設定', '工作空間帳單'],
     ]) {
       for (const interval of ['month', 'year']) {
         const render = (component, props) => renderToStaticMarkup(createElement(LanguageContext.Provider, { value: language },
           createElement(component, { ...props, initialInterval: interval })));
         const pricing = render(Pricing, { currency: 'USD', language });
         const local = render(Pricing, { currency: 'HKD', language });
-        assert.ok(local.includes('HK$'), 'local estimates remain visible');
-        for (const plan of plans) assert.ok(local.includes('US$' + plan[interval]), 'show the actual USD charge');
+        const localCards = local.split('<aside class="plan-compare">')[0];
+        for (const amount of interval === 'year' ? ['4,600', '6,200', '37,440'] : ['460', '620', '3,750']) {
+          assert.ok(localCards.includes('HK$' + amount), 'Hong Kong dollars are charged as shown');
+        }
+        assert.ok(!localCards.includes('US$'), 'no US dollar charge beside a price charged as shown');
+        assert.equal(localCards.match(/&amp;currency=HKD"/g)?.length, 3, 'sign-up keeps the currency shown');
+        const estimate = render(Pricing, { currency: 'EUR', language }).split('<aside class="plan-compare">')[0];
+        assert.ok(estimate.includes('€'), 'local estimates remain visible');
+        for (const plan of plans) assert.ok(estimate.includes('US$' + plan[interval]), 'show the actual USD charge');
+        assert.ok(!estimate.includes('currency='), 'an estimate never sets the billing currency');
         const [cards, disclosure] = pricing.split('<aside class="plan-compare">');
         const [comparison, afterComparison] = disclosure.split('</aside>');
         const highlights = [...cards.matchAll(/<ul class="pricing-highlights">(.*?)<\/ul>/g)];
@@ -116,7 +134,7 @@ test('all six pricing links and four hosting links carry the selected plan and p
           assert.equal((html.match(/class="rolling-price"/g) || []).length, choices.length);
           const links = [...html.matchAll(/href="([^"]+\/g\/login\?[^"]+)"/g)].map(match => match[1].replaceAll('&amp;', '&'));
           assert.deepEqual(links, choices.map(({ key }) =>
-            `${origin}/g/login?register=true${profile}&plan=${key}&interval=${interval}`));
+            `${origin}/g/login?register=true${profile}&plan=${key}&interval=${interval}&lang=${tag}&currency=USD`));
           for (const plan of choices) {
             assert.ok(html.includes((profile ? 'USD ' : '$') + plan[interval]), `${language} ${plan.key} ${interval}`);
             const rate = interval === 'year' ? plan.annualRate : plan.month;

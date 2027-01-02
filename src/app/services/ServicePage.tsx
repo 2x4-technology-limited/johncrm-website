@@ -8,8 +8,11 @@ import { RollingPrice } from '../components/rolling-price';
 import { SERVICES, languages, serviceTitle, type ServiceSlug } from './catalog';
 import outlines from './service-outlines.json';
 import { Action, Photo, crmOrigin, useScenes, useWords, useGallerySwipe } from './presentation';
+import { appLink } from '../../lib/app-links';
+import { CHARGED_CURRENCIES } from '../../lib/currency';
+import { CURRENCY_PRICING } from '../../lib/plan-prices';
+import { useVisitorCurrency } from '../../lib/useVisitorCurrency';
 import { Website } from './Website';
-import { selfServePrices } from './prices';
 import { ServiceStories } from './ServiceStories';
 import '../../styles/services.css';
 
@@ -178,6 +181,11 @@ function CRM() {
 }
 
 export function Stays({ initialInterval = 'month' }: { initialInterval?: BillingInterval }) {
+  const language = useContext(LanguageContext);
+  const visitorCurrency = useVisitorCurrency();
+  // Show only what will be charged: USD wherever the local price would be an estimate.
+  const currency = CHARGED_CURRENCIES.includes(visitorCurrency) ? visitorCurrency : 'USD';
+  const { prices } = CURRENCY_PRICING[currency];
   const t = useWords();
   const [interval, setInterval] = useState<BillingInterval>(initialInterval);
   const annual = interval === 'year';
@@ -262,9 +270,9 @@ export function Stays({ initialInterval = 'month' }: { initialInterval?: Billing
           <h2>{t('Hosting plans', '房东方案', '房東方案')}</h2>
           <BillingToggle interval={interval} onChange={setInterval} />
         </div>
-        {([['Plus', selfServePrices.plus], ['Pro', selfServePrices.pro]] as const).map(([plan, { monthly, annual: yearly }], i) => {
+        {([['Plus', prices.plus], ['Pro', prices.pro]] as const).map(([plan, { monthly, annual: yearly }], i) => {
           const rate = annual ? yearly / 12 : monthly;
-          const total = 'USD ' + yearly.toLocaleString('en-US');
+          const total = currency + ' ' + yearly.toLocaleString('en-US');
           return <article key={plan}>
             <h3>{plan}</h3>
             <p>
@@ -273,20 +281,22 @@ export function Stays({ initialInterval = 'month' }: { initialInterval?: Billing
                 : t('5 seats · 10,000 credits/mo', '5 个席位 · 每月 10,000 点额度', '5 個席位 · 每月 10,000 點額度')}
             </p>
             <strong aria-live="polite" aria-atomic="true">
-              <RollingPrice value={'USD ' + rate.toLocaleString('en-US', { maximumFractionDigits: 2 })} amount={rate} />
+              <RollingPrice value={currency + ' ' + rate.toLocaleString('en-US', { maximumFractionDigits: 2 })} amount={rate} />
               <small> / {t('month', '月', '月')}</small>
               <small className="block">{annual
                 ? t(total + ' billed annually', '每年收取 ' + total, '每年收取 ' + total)
                 : t('Billed monthly', '按月计费', '按月計費')}</small>
             </strong>
             <Action
-              href={
+              href={appLink(
                 crmOrigin +
-                '/g/login?register=true&profile=hospitality&plan=' +
-                plan.toLowerCase() +
-                '&interval=' +
-                interval
-              }
+                  '/g/login?register=true&profile=hospitality&plan=' +
+                  plan.toLowerCase() +
+                  '&interval=' +
+                  interval,
+                language,
+                currency,
+              )}
             >
               {t('Choose', '选择', '選擇')} {plan}
             </Action>
@@ -295,7 +305,7 @@ export function Stays({ initialInterval = 'month' }: { initialInterval?: Billing
         <PlanComparison>
           <dl>
             <div><dt>Plus</dt><dd>{t('2 GB storage · WhatsApp Business and WebChat', '2 GB 存储空间 · WhatsApp Business 和 WebChat', '2 GB 儲存空間 · WhatsApp Business 及 WebChat')}</dd></div>
-            <div><dt>Pro</dt><dd>{t('4 GB storage · Plus features, Instagram, Messenger and automations', '4 GB 存储空间 · Plus 功能、Instagram、Messenger 和自动化', '4 GB 儲存空間 · Plus 功能、Instagram、Messenger 及自動化')}</dd></div>
+            <div><dt>Pro</dt><dd>{t('5 GB storage · Plus features, Instagram, Messenger and automations', '5 GB 存储空间 · Plus 功能、Instagram、Messenger 和自动化', '5 GB 儲存空間 · Plus 功能、Instagram、Messenger 及自動化')}</dd></div>
           </dl>
         </PlanComparison>
         <small>

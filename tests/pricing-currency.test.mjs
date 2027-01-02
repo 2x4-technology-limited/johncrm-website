@@ -3,15 +3,17 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
 const source = await readFile(new URL('../src/app/App.tsx', import.meta.url), 'utf8');
+const visitorCurrency = await readFile(new URL('../src/lib/useVisitorCurrency.ts', import.meta.url), 'utf8');
 const { currencyForRegion, currencyFromBrowserSignals, parseTraceCountry } = await import(
   '../src/lib/currency.ts'
 );
 
 test('location detection drives the pricing currency', () => {
-  assert.match(source, /const \[currency, setCurrency\] = useState<CurrencyCode>\(detectInitialCurrency\);/);
-  assert.match(source, /lookupVisitorCurrency\(\)\.then/);
+  assert.match(source, /const currency = useVisitorCurrency\(\);/);
+  assert.match(visitorCurrency, /const \[currency, setCurrency\] = useState<CurrencyCode>\(detectInitialCurrency\);/);
+  assert.match(visitorCurrency, /lookupVisitorCurrency\(\)\.then/);
   assert.doesNotMatch(source, /onCurrencyChange|handleCurrencyChange/);
-  assert.match(source, /<Pricing currency=\{currency\} language=\{language\} \/>/);
+  assert.match(source, /<Pricing currency=\{currency\} language=\{language\} page=\{pricing\} \/>/);
 });
 
 test('currency follows location without saved manual overrides', () => {

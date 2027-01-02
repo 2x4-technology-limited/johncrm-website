@@ -1,6 +1,5 @@
-// Prices in USD, shared by the order links, the price list and referral estimates.
-export const selfServePrices = {
-  starter: { monthly: 59, annual: 590, annualMonthly: 49.17 },
-  plus: { monthly: 79, annual: 790, annualMonthly: 65.83 },
-  pro: { monthly: 479, annual: 4788, annualMonthly: 399 },
-} as const;
+import { CURRENCY_PRICING } from '../../lib/plan-prices';
+
+// Referral estimates are paid in USD, from the same table the price list shows.
+const { starter, plus, pro } = CURRENCY_PRICING.USD.prices;
+export const selfServePrices = { starter, plus, pro } as const;

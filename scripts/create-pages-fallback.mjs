@@ -93,7 +93,8 @@ try {
     // A page can show the current hero, the next industry and product photos.
     const markup = renderToStaticMarkup(await load())
       .replace(/src="\/(src\/assets\/[^"]+)"/g, (_, key) => `src="/${manifest[key].file}"`);
-    const links = [stylesFor(entry), `<link rel="modulepreload" href="/${manifest[entry].file}" />`];
+    // Pages inside the main bundle already have their script and styles in the template.
+    const links = entry ? [stylesFor(entry), `<link rel="modulepreload" href="/${manifest[entry].file}" />`] : [];
     const html = template
       .replace(/<title>.*?<\/title>/, `<title>${escapeHtml(title)}</title>`)
       .replace(/<meta name="description" content="[^"]*"\s*\/>/, `<meta name="description" content="${escapeHtml(description)}" />`)
@@ -116,6 +117,8 @@ try {
   await writeBlurPage('referral-program', 'Refer John · JOHN CRM',
     'Give a business 14 free days of JOHN CRM Plus. Earn US$100 in bill credits for every three qualifying referrals or earn commission as an independent partner.',
     'src/app/services/Referrals.tsx');
+  await writeBlurPage('pricing', 'Pricing · JOHN CRM',
+    'Compare JOHN CRM plans for WhatsApp and web chat. See monthly and annual prices, AI replies, team seats and storage for Starter, Plus, Pro and Enterprise.');
   const docsDirectory = resolve(distDirectory, 'docs');
   await mkdir(docsDirectory, { recursive: true });
   await copyFile(resolve(projectRoot, 'src/assets/johncrm.svg'), resolve(docsDirectory, 'johncrm.svg'));

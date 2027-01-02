@@ -43,7 +43,6 @@ import ProductMenu, { PRODUCTS, type ProductSlug } from './components/ProductMen
 import ProductPage from './components/ProductPage';
 import { SERVICES, wording } from './services/catalog';
 import { crmOrigin } from './services/presentation';
-import { selfServePrices } from './services/prices';
 import { WebsitePrice, websiteOffer } from './services/WebsitePrice';
 import BrowserPreviews from './components/BrowserPreviews';
 import IndustriesMenu from './components/IndustriesMenu';
@@ -53,11 +52,10 @@ import LegalPageLayout, { type LegalPage } from './components/LegalPageLayout';
 import '../styles/product-landing.css';
 import WebchatWelcome from './components/WebchatWelcome';
 import { MotionLines, MotionPage, Reveal } from './components/SectionMotion';
-import {
-  detectInitialCurrency,
-  lookupVisitorCurrency,
-  type CurrencyCode,
-} from '../lib/currency';
+import { CHARGED_CURRENCIES, type CurrencyCode } from '../lib/currency';
+import { useVisitorCurrency } from '../lib/useVisitorCurrency';
+import { appLink } from '../lib/app-links';
+import { CURRENCY_PRICING, formatCurrencyPrice, type PricedPlanKey } from '../lib/plan-prices';
 import {
   BOOKING_TIME_ZONE,
   formatSlotDateTime,
@@ -232,78 +230,6 @@ function detectInitialLanguage(): LanguageCode {
   return 'EN';
 }
 
-type PricedPlanKey = 'starter' | 'plus' | 'pro' | 'enterprise';
-type SelfServePlanPrice = { monthly: number; annual: number; annualMonthly: number };
-type PlanPrice = SelfServePlanPrice | { custom: true };
-type CurrencyPriceBook = Record<PricedPlanKey, PlanPrice>;
-
-// USD is the exact Stripe billing currency; other currencies are rounded display estimates.
-const CURRENCY_PRICING: Record<
-  CurrencyCode,
-  { symbol: string; prices: CurrencyPriceBook }
-> = {
-  USD: {
-    symbol: '$',
-    prices: {
-      ...selfServePrices,
-      enterprise: { custom: true },
-    },
-  },
-  CNY: {
-    symbol: '¥',
-    prices: {
-      starter: { monthly: 425, annual: 4250, annualMonthly: 354.17 },
-      plus: { monthly: 570, annual: 5700, annualMonthly: 475.00 },
-      pro: { monthly: 3450, annual: 34560, annualMonthly: 2880 },
-      enterprise: { custom: true },
-    },
-  },
-  HKD: {
-    symbol: 'HK$',
-    prices: {
-      starter: { monthly: 460, annual: 4600, annualMonthly: 383.33 },
-      plus: { monthly: 620, annual: 6200, annualMonthly: 516.67 },
-      pro: { monthly: 3750, annual: 37440, annualMonthly: 3120 },
-      enterprise: { custom: true },
-    },
-  },
-  EUR: {
-    symbol: '€',
-    prices: {
-      starter: { monthly: 54, annual: 540, annualMonthly: 45.00 },
-      plus: { monthly: 73, annual: 730, annualMonthly: 60.83 },
-      pro: { monthly: 440, annual: 4416, annualMonthly: 368 },
-      enterprise: { custom: true },
-    },
-  },
-  AUD: {
-    symbol: 'A$',
-    prices: {
-      starter: { monthly: 90, annual: 900, annualMonthly: 75.00 },
-      plus: { monthly: 120, annual: 1200, annualMonthly: 100.00 },
-      pro: { monthly: 730, annual: 7296, annualMonthly: 608 },
-      enterprise: { custom: true },
-    },
-  },
-  CAD: {
-    symbol: 'C$',
-    prices: {
-      starter: { monthly: 82, annual: 820, annualMonthly: 68.33 },
-      plus: { monthly: 110, annual: 1100, annualMonthly: 91.67 },
-      pro: { monthly: 660, annual: 6600, annualMonthly: 550 },
-      enterprise: { custom: true },
-    },
-  },
-};
-
-function formatCurrencyPrice(currency: CurrencyCode, price: number) {
-  const formatted =
-    price % 1 === 0
-      ? price.toLocaleString('en-US')
-      : price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  return `${CURRENCY_PRICING[currency].symbol}${formatted}`;
-}
-
 type ContactFormField = { id: 'name' | 'company' | 'email'; label: string; placeholder: string };
 
 type SiteCopy = {
@@ -446,7 +372,7 @@ const SITE_COPY: Record<LanguageCode, SiteCopy> = {
       customPrice: 'Custom',
       enterpriseNote: 'Scoped by project requirements, milestone-based acceptance',
       channelNote:
-        'Live messaging and tools require a subscription. AI replies are optional. Stripe bills in USD. Local prices are estimates. Our team manages Enterprise contracts.',
+        'Set up and reply by hand for free. AI replies need a plan. USD, AUD and HKD prices are charged as shown; other currencies are estimates, charged in USD. Our team manages Enterprise contracts.',
       plans: [
         {
           name: 'STARTER',
@@ -459,8 +385,8 @@ const SITE_COPY: Record<LanguageCode, SiteCopy> = {
             'Knowledge Base for notes, documents and website links',
             '1 seat and 1 GB of storage',
           ],
-          tokenNote: '2,500 AI credits each month',
-          ctaLabel: 'Choose Starter',
+          tokenNote: 'About 2,000 AI replies a month · 2,500 credits',
+          ctaLabel: 'Set up for free',
           ctaHref: APP_SIGNUP_URL,
         },
         {
@@ -475,8 +401,8 @@ const SITE_COPY: Record<LanguageCode, SiteCopy> = {
             'Manage homes, guest guides and a stay calendar',
             'Up to 5 team seats & 2 GB workspace storage',
           ],
-          tokenNote: '10,000 shared AI credits each month',
-          ctaLabel: 'Choose Plus',
+          tokenNote: 'About 8,000 AI replies a month · 10,000 credits',
+          ctaLabel: 'Set up for free',
           ctaHref: APP_SIGNUP_URL,
           inverted: true,
         },
@@ -492,10 +418,10 @@ const SITE_COPY: Record<LanguageCode, SiteCopy> = {
             'Basic automations & workspace calendar',
             'Human handoff: AI pauses on legal threats and flags complaints',
             'Understands voice notes and images',
-            'Up to 25 team seats & 4 GB workspace storage',
+            'Up to 25 team seats & 5 GB workspace storage',
           ],
-          tokenNote: '50,000 shared AI credits each month',
-          ctaLabel: 'Choose Pro',
+          tokenNote: 'About 40,000 AI replies a month · 50,000 credits',
+          ctaLabel: 'Set up for free',
           ctaHref: APP_SIGNUP_URL,
         },
         {
@@ -629,7 +555,7 @@ const SITE_COPY: Record<LanguageCode, SiteCopy> = {
       customPrice: '定制报价',
       enterpriseNote: '按项目需求报价，按里程碑验收',
       channelNote:
-        '订阅后即可收发客户消息并使用业务工具。您可自行选择是否启用 AI 回复。自助套餐通过 Stripe 以美元结算，本地货币价格仅供参考。企业合同由专人管理。',
+        '可免费设置工作区并手动回复客户，AI 回复需订阅套餐。美元、澳元和港元按所示价格收费；其他货币价格仅供参考，以美元结算。企业合同由专人管理。',
       plans: [
         {
           name: 'STARTER',
@@ -642,8 +568,8 @@ const SITE_COPY: Record<LanguageCode, SiteCopy> = {
             '使用笔记、文档和网站链接建立知识库',
             '1 个席位与 1 GB 存储空间',
           ],
-          tokenNote: '每月 2,500 点 AI 额度',
-          ctaLabel: '选择 Starter',
+          tokenNote: '每月约 2,000 条 AI 回复 · 2,500 点额度',
+          ctaLabel: '免费设置',
           ctaHref: APP_SIGNUP_URL,
         },
         {
@@ -658,8 +584,8 @@ const SITE_COPY: Record<LanguageCode, SiteCopy> = {
             '管理房源、入住指南与住宿日历',
             '最多 5 个团队席位与 2 GB 工作区存储空间',
           ],
-          tokenNote: '每月 10,000 点共享 AI 额度',
-          ctaLabel: '选择 Plus',
+          tokenNote: '每月约 8,000 条 AI 回复 · 10,000 点额度',
+          ctaLabel: '免费设置',
           ctaHref: APP_SIGNUP_URL,
           inverted: true,
         },
@@ -675,10 +601,10 @@ const SITE_COPY: Record<LanguageCode, SiteCopy> = {
             '基础自动化流程与工作日历',
             '人工交接：AI 遇法律威胁即暂停，并标记投诉',
             '听懂语音消息，看懂图片',
-            '最多 25 个团队席位与 4 GB 工作区存储空间',
+            '最多 25 个团队席位与 5 GB 工作区存储空间',
           ],
-          tokenNote: '每月 50,000 点共享 AI 额度',
-          ctaLabel: '选择 Pro',
+          tokenNote: '每月约 40,000 条 AI 回复 · 50,000 点额度',
+          ctaLabel: '免费设置',
           ctaHref: APP_SIGNUP_URL,
         },
         {
@@ -811,7 +737,7 @@ const SITE_COPY: Record<LanguageCode, SiteCopy> = {
       customPrice: '自訂報價',
       enterpriseNote: '按項目需求報價，按里程碑驗收',
       channelNote:
-        '訂閱後即可收發客戶訊息及使用業務工具。您可自行選擇是否啟用 AI 回覆。自助計劃透過 Stripe 以美元結算，本地貨幣價格僅供參考。企業合約由專人管理。',
+        '可免費設定工作區並親自回覆客戶，AI 回覆需要訂閱計劃。美元、澳元及港元按所示價格收費；其他貨幣價格僅供參考，以美元結算。企業合約由專人管理。',
       plans: [
         {
           name: 'STARTER',
@@ -824,8 +750,8 @@ const SITE_COPY: Record<LanguageCode, SiteCopy> = {
             '使用筆記、文件及網站連結建立知識庫',
             '1 個席位及 1 GB 儲存空間',
           ],
-          tokenNote: '每月 2,500 點 AI 額度',
-          ctaLabel: '選擇 Starter',
+          tokenNote: '每月約 2,000 個 AI 回覆 · 2,500 點額度',
+          ctaLabel: '免費設定',
           ctaHref: APP_SIGNUP_URL,
         },
         {
@@ -840,8 +766,8 @@ const SITE_COPY: Record<LanguageCode, SiteCopy> = {
             '管理房源、入住指南及住宿日曆',
             '最多 5 個團隊席位與 2 GB 工作區儲存空間',
           ],
-          tokenNote: '每月 10,000 點共用 AI 額度',
-          ctaLabel: '選擇 Plus',
+          tokenNote: '每月約 8,000 個 AI 回覆 · 10,000 點額度',
+          ctaLabel: '免費設定',
           ctaHref: APP_SIGNUP_URL,
           inverted: true,
         },
@@ -857,10 +783,10 @@ const SITE_COPY: Record<LanguageCode, SiteCopy> = {
             '基礎自動化流程與工作日曆',
             '人手交接：AI 遇法律威脅即暫停，並標記投訴',
             '聽懂語音訊息，看懂圖片',
-            '最多 25 個團隊席位與 4 GB 工作區儲存空間',
+            '最多 25 個團隊席位與 5 GB 工作區儲存空間',
           ],
-          tokenNote: '每月 50,000 點共用 AI 額度',
-          ctaLabel: '選擇 Pro',
+          tokenNote: '每月約 40,000 個 AI 回覆 · 50,000 點額度',
+          ctaLabel: '免費設定',
           ctaHref: APP_SIGNUP_URL,
         },
         {
@@ -1292,7 +1218,7 @@ function Nav({
         </nav>
 
         <div className="site-header__actions">
-          <a href="https://app.johncrm.com/" className="site-header__link transition-colors">
+          <a href={appLink('https://app.johncrm.com/', language)} className="site-header__link transition-colors">
             {copy.actions.login}
           </a>
           <HeaderSelector
@@ -1388,7 +1314,7 @@ function Nav({
                 </a>
               ))}
               <a
-                href="https://app.johncrm.com/"
+                href={appLink('https://app.johncrm.com/', language)}
                 onClick={closeMenu}
                 style={{ '--i': 5 } as React.CSSProperties}
                 className="mobile-nav-item border-b border-black/5 py-4 font-mono text-[11px] tracking-[0.25em] uppercase text-black/60"
@@ -1878,13 +1804,18 @@ function Reviews() {
 
 /* --------------------------------- pricing --------------------------------- */
 
-export function Pricing({ currency, language, initialInterval = 'month' }: {
+export function Pricing({ currency, language, initialInterval = 'month', page = false }: {
   currency: CurrencyCode;
   language: LanguageCode;
   initialInterval?: BillingInterval;
+  /** On its own page the section carries the main heading and links back to the home contact form. */
+  page?: boolean;
 }) {
+  const Heading = page ? 'h1' : 'h2';
   const [interval, setInterval] = useState<BillingInterval>(initialInterval);
   const pricing = CURRENCY_PRICING[currency];
+  const chargedIn = CHARGED_CURRENCIES.includes(currency) ? currency : 'USD';
+  const chargeText = (amount: number) => (chargedIn === 'USD' ? 'US' : '') + formatCurrencyPrice(chargedIn, amount);
   const copy = SITE_COPY[language].pricing;
   const t = wording(language);
 
@@ -1892,28 +1823,28 @@ export function Pricing({ currency, language, initialInterval = 'month' }: {
     <section id="pricing" tabIndex={-1} data-motion-section className="bg-[#F8F8F6] py-32">
       <div className="mx-auto max-w-[85rem] px-6 lg:px-10">
         <div className="pricing-heading-layout">
-          <h2 className="font-display font-semibold">{copy.label}</h2>
+          <Heading className="font-display font-semibold">{copy.label}</Heading>
           <BillingToggle interval={interval} onChange={setInterval} />
         </div>
 
         <div className="mt-7">
-          {currency !== "USD" && <p className="mb-3 text-black/65">{t("Local estimates · Billed in USD", "本地价格仅供参考 · 以美元结算", "本地價格僅供參考 · 以美元結算")}</p>}
+          {currency !== chargedIn && <p className="mb-3 text-black/65">{t("Local estimates · Billed in USD", "本地价格仅供参考 · 以美元结算", "本地價格僅供參考 · 以美元結算")}</p>}
           <div className="pricing-grid grid md:grid-cols-2 xl:grid-cols-4">
             {copy.plans.map((p, index) => {
               const planPrice = pricing.prices[p.priceKey];
-              const charge = CURRENCY_PRICING.USD.prices[p.priceKey];
+              const charge = CURRENCY_PRICING[chargedIn].prices[p.priceKey];
               const isCustom = 'custom' in planPrice;
               const displayMonthly = isCustom
                 ? null
                 : interval === 'year'
                   ? planPrice.annualMonthly
                   : planPrice.monthly;
-              // Local equivalents are estimates. Show the actual Stripe charge in USD.
+              // Beside an estimate, show the actual Stripe charge in USD.
               const billingNote = 'custom' in charge
                 ? copy.enterpriseNote
                 : interval === 'year'
-                  ? copy.billedAnnually.replace('{amount}', 'US' + formatCurrencyPrice('USD', charge.annual))
-                  : (currency === 'USD' ? '' : 'US' + formatCurrencyPrice('USD', charge.monthly) + ' · ') + copy.billedMonthly;
+                  ? copy.billedAnnually.replace('{amount}', chargeText(charge.annual))
+                  : (currency === chargedIn ? '' : chargeText(charge.monthly) + ' · ') + copy.billedMonthly;
               const inv = p.inverted;
               const seats = { starter: 1, plus: 5, pro: 25, enterprise: null }[p.priceKey];
               const isExternal = p.ctaHref.startsWith('http');
@@ -1947,7 +1878,9 @@ export function Pricing({ currency, language, initialInterval = 'month' }: {
                     ))}
                   </ul>
                   <a
-                    href={isCustom ? p.ctaHref : p.ctaHref + '&plan=' + p.priceKey + '&interval=' + interval}
+                    href={isCustom
+                      ? (page ? '/' : '') + p.ctaHref
+                      : appLink(p.ctaHref + '&plan=' + p.priceKey + '&interval=' + interval, language, currency)}
                     {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                     className={`pricing-cta site-action${inv ? ' site-action--light' : ''}`}
                   >
@@ -2873,10 +2806,11 @@ function useSiteLanguage() {
 
 export function WebchatPage() {
   const { language, handleLanguageChange } = useSiteLanguage();
+  const currency = useVisitorCurrency();
   const label = SITE_COPY[language].selectors.language;
   return (
     <LanguageContext.Provider value={language}>
-      <WebchatWelcome signupUrl={APP_SIGNUP_URL}>
+      <WebchatWelcome signupUrl={appLink(APP_SIGNUP_URL, language, currency)}>
         <HeaderSelector
           id="language" label={label} ariaLabel={label} options={LANGUAGE_OPTIONS} icon={<Globe aria-hidden="true" />}
           value={language} onChange={handleLanguageChange}
@@ -2886,19 +2820,13 @@ export function WebchatPage() {
   );
 }
 
-function LandingPage({ product, industry }: { product?: ProductSlug; industry?: ReactNode }) {
+function LandingPage({ product, industry, pricing = false }: {
+  product?: ProductSlug;
+  industry?: ReactNode;
+  pricing?: boolean;
+}) {
   const { language, handleLanguageChange } = useSiteLanguage();
-  const [currency, setCurrency] = useState<CurrencyCode>(detectInitialCurrency);
-
-  useEffect(() => {
-    let cancelled = false;
-    void lookupVisitorCurrency().then((visitorCurrency) => {
-      if (!cancelled && visitorCurrency) setCurrency(visitorCurrency);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const currency = useVisitorCurrency();
 
   return (
     <LanguageContext.Provider value={language}>
@@ -2906,13 +2834,13 @@ function LandingPage({ product, industry }: { product?: ProductSlug; industry?: 
       <Nav
         language={language}
         onLanguageChange={handleLanguageChange}
-        productPage={Boolean(product || industry)}
+        productPage={Boolean(product || industry || pricing)}
       />
       {industry ? industry : product ? <ProductPage product={product} /> : <main className="landing-main">
-        <ProductStory language={language} />
+        {!pricing && <ProductStory language={language} />}
         <div className="landing-details">
-          <Pricing currency={currency} language={language} />
-          <Contact language={language} />
+          <Pricing currency={currency} language={language} page={pricing} />
+          {!pricing && <Contact language={language} />}
         </div>
       </main>}
       <Footer language={language} />
@@ -2968,6 +2896,7 @@ export function getBlurPageLoader(pathname: string) {
     const { default: IndustryPage } = await import('./components/IndustryPage');
     return <LandingPage industry={<IndustryPage industry={industry.slug} />} />;
   };
+  if (path === '/pricing') return async () => <LandingPage pricing />;
 }
 
 export default function App() {

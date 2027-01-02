@@ -12,7 +12,7 @@ const navSource = appSource.slice(
 
 test('header offers one contact sales action per layout and external login', () => {
   assert.match(appSource, /contactSales: 'Contact Sales'/);
-  assert.match(navSource, /href="https:\/\/app\.johncrm\.com\/"/);
+  assert.match(navSource, /href=\{appLink\('https:\/\/app\.johncrm\.com\/', language\)\}/);
   assert.match(appSource, /login: 'Login'/);
   assert.match(navSource, /\{copy\.actions\.contactSales\}/);
   assert.match(navSource, /\{copy\.actions\.login\}/);
@@ -28,7 +28,7 @@ test('desktop header places the language selector between login and the far-righ
 
   assert.match(
     desktopActions,
-    /href="https:\/\/app\.johncrm\.com\/"[\s\S]*?\{copy\.actions\.login\}[\s\S]*?<HeaderSelector\s+id="language"[\s\S]*?href=\{productPage \? '\/#contact' : '#contact'\}\s+className="site-action"\s*>\s*\{copy\.actions\.contactSales\}/,
+    /href=\{appLink\('https:\/\/app\.johncrm\.com\/', language\)\}[\s\S]*?\{copy\.actions\.login\}[\s\S]*?<HeaderSelector\s+id="language"[\s\S]*?href=\{productPage \? '\/#contact' : '#contact'\}\s+className="site-action"\s*>\s*\{copy\.actions\.contactSales\}/,
   );
 });
 

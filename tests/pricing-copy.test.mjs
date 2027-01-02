@@ -23,9 +23,14 @@ test('priced plans support monthly and annual billing without setup fees', () =>
   assert.doesNotMatch(appSource, /setupLabel:|pricing-setup/);
 });
 
-test('every plan states its token limits in every language', () => {
+test('every plan states its token limits and about how many replies they cover in every language', () => {
   for (const monthly of ['2,500', '10,000', '50,000']) {
     assert.equal(appSource.split(monthly).length - 1, 3);
+  }
+  for (const replies of ['2,000', '8,000', '40,000']) {
+    for (const note of [`About ${replies} AI replies a month`, `每月约 ${replies} 条 AI 回复`, `每月約 ${replies} 個 AI 回覆`]) {
+      assert.ok(appSource.includes(`tokenNote: '${note} · `), note);
+    }
   }
   for (const note of [
     'Custom token limits, storage, and seats tailored to your project.',
@@ -43,7 +48,7 @@ test('plan features match the four-tier entitlement matrix in every language', (
     'Up to 5 team seats & 2 GB workspace storage', '最多 5 个团队席位与 2 GB 工作区存储空间', '最多 5 個團隊席位與 2 GB 工作區儲存空間',
     'All messaging channels: WhatsApp Business API, Messenger, Instagram & WebChat', '全消息渠道：WhatsApp Business API、Messenger、Instagram 与 WebChat', '全訊息渠道：WhatsApp Business API、Messenger、Instagram 與 WebChat',
     'John Support AI assistant for your team', 'John Support 内部员工 AI 助手', 'John Support 內部員工 AI 助手',
-    'Up to 25 team seats & 4 GB workspace storage', '最多 25 个团队席位与 4 GB 工作区存储空间', '最多 25 個團隊席位與 4 GB 工作區儲存空間',
+    'Up to 25 team seats & 5 GB workspace storage', '最多 25 个团队席位与 5 GB 工作区存储空间', '最多 25 個團隊席位與 5 GB 工作區儲存空間',
     'Users directory & customer profiles', '用户目录与客户档案管理', '用戶目錄與客戶檔案管理',
     'Connect your existing custom API endpoints', '连接您现有的自定义 API 端点', '連接您現有的自訂 API 端點',
     'Coupon campaigns: set up and send coupons to your customers', '优惠券活动：协助您设置并向客户发送优惠券', '優惠券活動：協助您設定並向客戶發送優惠券',
@@ -61,6 +66,13 @@ test('plan features match the four-tier entitlement matrix in every language', (
   for (const feature of removed) {
     assert.ok(!appSource.includes(feature), feature);
   }
+});
+
+test('the pricing note says which currencies are charged as shown in every language', () => {
+  assert.ok(appSource.includes('USD, AUD and HKD prices are charged as shown; other currencies are estimates, charged in USD.'));
+  assert.ok(appSource.includes('美元、澳元和港元按所示价格收费；其他货币价格仅供参考，以美元结算。'));
+  assert.ok(appSource.includes('美元、澳元及港元按所示價格收費；其他貨幣價格僅供參考，以美元結算。'));
+  assert.doesNotMatch(appSource, /billed in USD|Local prices are estimates|本地货币价格|本地貨幣價格/);
 });
 
 test('Starter only offers WhatsApp Business and Plus adds WebChat in each language', () => {
@@ -100,11 +112,13 @@ test('no page offers or discloses the retired channels, in any language', async 
   }
 });
 
-test('self-serve registration keeps AI replies optional after paid activation in each locale', () => {
+test('self-serve sign-up is free, AI replies need a plan, and the charged currencies are named in each locale', () => {
   assert.equal(appSource.match(/ctaHref: APP_SIGNUP_URL/g)?.length, 9);
-  assert.match(appSource, /Live messaging and tools require a subscription\. AI replies are optional/);
-  assert.match(appSource, /订阅后即可收发客户消息.*是否启用 AI 回复/);
-  assert.match(appSource, /訂閱後即可收發客戶訊息.*是否啟用 AI 回覆/);
+  assert.ok(appSource.includes("appLink(p.ctaHref + '&plan=' + p.priceKey + '&interval=' + interval, language, currency)"));
+  assert.match(appSource, /reply by hand for free\. AI replies need a plan\. USD, AUD and HKD prices are charged as shown/);
+  assert.match(appSource, /手动回复客户，AI 回复需订阅套餐。美元、澳元和港元按所示价格收费/);
+  assert.match(appSource, /親自回覆客戶，AI 回覆需要訂閱計劃。美元、澳元及港元按所示價格收費/);
+  assert.doesNotMatch(appSource, /Live messaging and tools require|Stripe bills in USD/);
   assert.doesNotMatch(appSource, /free trial|免费试用|免費試用/i);
   assert.equal(appSource.match(/inverted: true/g)?.length, 3);
   assert.equal(appSource.match(/priceKey: 'plus',(?:(?!priceKey:)[\s\S])*inverted: true/g)?.length, 3);

@@ -188,15 +188,24 @@ test('production build emits a GitHub Pages fallback for deep links', async () =
       assert.match(html, /Starts at USD 799\*.*?\* One payment after approval\..*?href="#brief"/s);
     }
     if (slug === 'kitchens') assert.match(html, /Enterprise only in Australia and Hong Kong/);
-    if (slug === 'airbnb') assert.match(html, /profile=hospitality&amp;plan=plus&amp;interval=month/);
+    if (slug === 'airbnb') assert.match(html, /profile=hospitality&amp;plan=plus&amp;interval=month&amp;lang=en&amp;currency=USD/);
   }
+  assert.ok(urls.includes('https://www.johncrm.com/pricing/'));
+  const pricing = await readFile(new URL('../dist/pricing/index.html', import.meta.url), 'utf8');
+  assert.match(pricing, /<title>Pricing · JOHN CRM<\/title>/);
+  assert.match(pricing, /<meta name="description" content="Compare JOHN CRM plans [^"]+"/);
+  assert.match(pricing, /<main\b[^>]*>[\s\S]*?<section id="pricing"[\s\S]*?<h1\b[\s\S]*?href="\/#contact"[\s\S]*?<\/main>/);
+  assert.match(pricing, /register=true&amp;plan=starter&amp;interval=month&amp;lang=en&amp;currency=USD"/);
+  assert.match(pricing, /<script\b[^>]*type="module"[^>]*src="\/assets\//);
+  assert.doesNotMatch(pricing, /(?:src|href)="\/src\//);
+
   const welcome = await readFile(new URL('../dist/webchat/index.html', import.meta.url), 'utf8');
   assert.match(welcome, /<title>WebChat · JOHN CRM<\/title>/);
   assert.ok(urls.includes('https://www.johncrm.com/webchat/'));
   assert.match(welcome, /<h1[^>]*>Your website, <span>ready to reply\.<\/span>/);
-  assert.match(welcome, /href="https:\/\/app\.johncrm\.com\/g\/login\?register=true"/);
+  assert.match(welcome, /href="https:\/\/app\.johncrm\.com\/g\/login\?register=true&amp;lang=en&amp;currency=USD"/);
   assert.match(welcome, /href="https:\/\/app\.johncrm\.com\/api\/auth\/google"/);
-  assert.match(welcome, /href="https:\/\/app\.johncrm\.com\/g\/login"/);
+  assert.match(welcome, /href="https:\/\/app\.johncrm\.com\/g\/login\?lang=en"/);
   assert.match(welcome, /Continue with email<svg[^>]*lucide-chevron-right/);
   assert.match(welcome, /class="wc-divider">OR<\/span>/);
   assert.match(welcome, /<\/svg>Continue with Google<\/a>/);

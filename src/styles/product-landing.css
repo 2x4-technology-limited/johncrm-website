@@ -159,12 +159,14 @@ html:has(.landing-site, .legal-site) {
 .landing-site #pricing, .landing-site #contact { padding-block: 104px; background: var(--landing-paper); border: 0; }
 .landing-site #contact { padding-top: 56px; }
 .landing-details .font-display { font-family: inherit; font-weight: 500; text-transform: none; letter-spacing: -.045em; }
-.landing-details h2.font-display { font-size: clamp(36px, 4.3vw, 62px); line-height: 1.08; }
+.landing-details :is(h1, h2).font-display { font-size: clamp(36px, 4.3vw, 62px); line-height: 1.08; }
 .landing-details .motion-label { color: var(--landing-muted); font-size: 12px; font-weight: 500; }
 
 .pricing-heading-layout { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 14px; }
 .landing-site #pricing { padding-block: clamp(36px, 5vw, 76px); }
-.landing-site #pricing .pricing-heading-layout h2 { font-size: clamp(30px, 4vw, 52px); line-height: 1.12; letter-spacing: -.045em; margin: 0; }
+/* On its own page nothing sits above it, so leave room for the fixed header. */
+.landing-site #pricing:has(h1) { padding-top: calc(4rem + clamp(36px, 5vw, 76px)); }
+.landing-site #pricing .pricing-heading-layout :is(h1, h2) { font-size: clamp(30px, 4vw, 52px); line-height: 1.12; letter-spacing: -.045em; margin: 0; }
 .landing-site #pricing .billing-toggle { border: 0; background: #eae9e4; box-shadow: none; }
 .billing-toggle { flex: none; }
 .pricing-grid { gap: 16px; }

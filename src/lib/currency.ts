@@ -1,5 +1,8 @@
 export type CurrencyCode = 'USD' | 'CNY' | 'HKD' | 'EUR' | 'AUD' | 'CAD';
 
+/** Charged exactly as shown. Prices in every other currency are estimates, charged in USD. */
+export const CHARGED_CURRENCIES: readonly CurrencyCode[] = ['USD', 'AUD', 'HKD'];
+
 const REGION_CURRENCY: Partial<Record<string, CurrencyCode>> = {
   HK: 'HKD',
   AU: 'AUD',

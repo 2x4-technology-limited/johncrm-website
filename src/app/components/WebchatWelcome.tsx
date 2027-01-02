@@ -8,6 +8,7 @@ import { nextExchange, stories } from './webchat-stories';
 import SlidingToggle from './SlidingToggle';
 import { prefersReducedMotion } from '../../lib/useAsciiTextRipple';
 import { readWebchatAppearance } from '../../lib/webchat-appearance';
+import { appLink } from '../../lib/app-links';
 import { usePageTranslation, type TranslationCatalog } from '../translations/language';
 import '../../styles/webchat-welcome.css';
 
@@ -135,7 +136,7 @@ function ConversationDemo() {
 }
 
 export default function WebchatWelcome({ signupUrl, children }: { signupUrl: string; children: ReactNode }) {
-  const { t, lang } = usePageTranslation(copy);
+  const { t, lang, language } = usePageTranslation(copy);
   return (
     <div className="landing-site wc-welcome" lang={lang}>
       <header className="site-header">
@@ -153,7 +154,7 @@ export default function WebchatWelcome({ signupUrl, children }: { signupUrl: str
             <a className="site-action" href={signupUrl}>{t('Continue with email')}<ChevronRight aria-hidden="true" /></a>
             <span className="wc-divider">{t('OR')}</span>
             <a className="site-action site-action--outline" href="https://app.johncrm.com/api/auth/google"><GoogleIcon />{t('Continue with Google')}</a>
-            <p>{t('Already have an account?')} <a href="https://app.johncrm.com/g/login">{t('Log in')}</a></p>
+            <p>{t('Already have an account?')} <a href={appLink('https://app.johncrm.com/g/login', language)}>{t('Log in')}</a></p>
           </div>
         </section>
         <ConversationDemo />
